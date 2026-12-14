@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 262" width="200" height="262" role="img" aria-label="Lambang RSPAD Gatot Soebroto">
+	<title>Lambang RSPAD Gatot Soebroto</title>
+	<defs>
+		<clipPath id="rspadShield">
+			<path d="M100 8 L176 32 L176 112 C176 154 144 182 100 196 C56 182 24 154 24 112 L24 32 Z" />
+		</clipPath>
+		<linearGradient id="rspadGold" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#fbe7a1" />
+			<stop offset="0.45" stop-color="#e3b534" />
+			<stop offset="1" stop-color="#a67c14" />
+		</linearGradient>
+		<linearGradient id="rspadGoldH" x1="0" y1="0" x2="1" y2="0">
+			<stop offset="0" stop-color="#a67c14" />
+			<stop offset="0.5" stop-color="#f7dd8a" />
+			<stop offset="1" stop-color="#a67c14" />
+		</linearGradient>
+		<linearGradient id="rspadRed" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#e0212f" />
+			<stop offset="1" stop-color="#ab0f1d" />
+		</linearGradient>
+		<linearGradient id="rspadGreen" x1="0" y1="0" x2="1" y2="1">
+			<stop offset="0" stop-color="#8ed05a" />
+			<stop offset="1" stop-color="#2f7d32" />
+		</linearGradient>
+	</defs>
+
+	<!-- Pita: BERSYUKUR -->
+	<path d="M40 209 L5 200 L5 235 L40 226 Z" fill="#8d1420" />
+	<path d="M160 209 L195 200 L195 235 L160 226 Z" fill="#8d1420" />
+	<path
+		d="M18 200 Q100 184 182 200 L182 228 Q100 245 18 228 Z"
+		fill="url(#rspadRed)"
+		stroke="#7d0f1a"
+		stroke-width="1.5"
+	/>
+	<text
+		x="100"
+		y="222"
+		text-anchor="middle"
+		font-family="Georgia, 'Times New Roman', serif"
+		font-size="16"
+		font-weight="700"
+		letter-spacing="2.2"
+		fill="url(#rspadGoldH)">BERSYUKUR</text
+	>
+
+	<!-- Perisai -->
+	<path
+		d="M100 8 L176 32 L176 112 C176 154 144 182 100 196 C56 182 24 154 24 112 L24 32 Z"
+		fill="#ffffff"
+	/>
+	<g clip-path="url(#rspadShield)">
+		<rect x="0" y="0" width="200" height="262" fill="#ffffff" />
+		<polygon points="0,0 200,0 200,12 0,82" fill="url(#rspadRed)" />
+		<polygon points="0,168 200,98 200,262 0,262" fill="url(#rspadRed)" />
+	</g>
+	<path
+		d="M100 8 L176 32 L176 112 C176 154 144 182 100 196 C56 182 24 154 24 112 L24 32 Z"
+		fill="none"
+		stroke="url(#rspadGold)"
+		stroke-width="6"
+		stroke-linejoin="round"
+	/>
+
+	<!-- Bintang -->
+	<path
+		d="M100 26 L103.8 36.7 L115.2 37.1 L106.2 44 L109.4 54.9 L100 48.5 L90.6 54.9 L93.8 44 L84.8 37.1 L96.2 36.7 Z"
+		fill="url(#rspadGold)"
+		stroke="#8a6510"
+		stroke-width="0.8"
+		stroke-linejoin="round"
+	/>
+
+	<!-- Caduceus -->
+	<g stroke="url(#rspadGold)" fill="none" stroke-linecap="round">
+		<path d="M96 92 C112 101 88 111 104 120 C120 129 96 139 110 148" stroke-width="3.2" />
+		<path d="M104 92 C88 101 112 111 96 120 C80 129 104 139 90 148" stroke-width="3.2" />
+	</g>
+	<rect x="97" y="58" width="6" height="100" rx="3" fill="url(#rspadGold)" />
+	<circle cx="100" cy="55" r="4.5" fill="url(#rspadGold)" />
+	<path d="M97 72 C84 60 70 57 58 62 C70 66 80 73 87 80 Z" fill="url(#rspadGold)" />
+	<path d="M103 72 C116 60 130 57 142 62 C130 66 120 73 113 80 Z" fill="url(#rspadGold)" />
+	<g stroke="#a67c14" stroke-width="0.9" fill="none" opacity="0.75">
+		<path d="M92 73 C82 67 72 64 62 63" />
+		<path d="M94 77 C86 73 78 71 70 70" />
+		<path d="M108 73 C118 67 128 64 138 63" />
+		<path d="M106 77 C114 73 122 71 130 70" />
+	</g>
+
+	<!-- Anyaman bambu -->
+	<rect
+		x="84"
+		y="152"
+		width="32"
+		height="13"
+		rx="2.5"
+		fill="url(#rspadGold)"
+		stroke="#8a6510"
+		stroke-width="0.9"
+	/>
+	<g stroke="#8a6510" stroke-width="0.9" opacity="0.7">
+		<path d="M92 152 V165" />
+		<path d="M100 152 V165" />
+		<path d="M108 152 V165" />
+	</g>
+
+	<!-- Daun padi di bawah -->
+	<path d="M100 167 C94 177 86 183 76 185 C84 173 91 168 100 167 Z" fill="url(#rspadGreen)" />
+	<path d="M100 167 C106 177 114 183 124 185 C116 173 109 168 100 167 Z" fill="url(#rspadGreen)" />
+	<path d="M100 167 C102 178 101 186 100 191 C97 183 97 174 100 167 Z" fill="url(#rspadGreen)" />
+
+	<!-- Karangan padi (kanan) -->
+	<g fill="url(#rspadGreen)" stroke="#26692a" stroke-width="0.6">
+		<g transform="rotate(-25 120 166)"><ellipse cx="120" cy="166" rx="10.5" ry="4.6" /></g>
+		<g transform="rotate(-10 137 155)"><ellipse cx="137" cy="155" rx="10.5" ry="4.6" /></g>
+		<g transform="rotate(5 150 140)"><ellipse cx="150" cy="140" rx="10.5" ry="4.6" /></g>
+		<g transform="rotate(20 159 122)"><ellipse cx="159" cy="122" rx="10.5" ry="4.6" /></g>
+		<g transform="rotate(35 163 102)"><ellipse cx="163" cy="102" rx="10.5" ry="4.6" /></g>
+		<g transform="rotate(50 160 82)"><ellipse cx="160" cy="82" rx="10.5" ry="4.6" /></g>
+		<g transform="rotate(65 152 65)"><ellipse cx="152" cy="65" rx="10.5" ry="4.6" /></g>
+		<g transform="rotate(80 139 52)"><ellipse cx="139" cy="52" rx="10.5" ry="4.6" /></g>
+	</g>
+
+	<!-- Karangan kapas (kiri) -->
+	<g fill="#ffffff" stroke="#94a3b8" stroke-width="0.8">
+		<g transform="rotate(25 80 166)"><ellipse cx="80" cy="166" rx="10.5" ry="4.6" /></g>
+		<g transform="rotate(10 63 155)"><ellipse cx="63" cy="155" rx="10.5" ry="4.6" /></g>
+		<g transform="rotate(-5 50 140)"><ellipse cx="50" cy="140" rx="10.5" ry="4.6" /></g>
+		<g transform="rotate(-20 41 122)"><ellipse cx="41" cy="122" rx="10.5" ry="4.6" /></g>
+		<g transform="rotate(-35 37 102)"><ellipse cx="37" cy="102" rx="10.5" ry="4.6" /></g>
+		<g transform="rotate(-50 40 82)"><ellipse cx="40" cy="82" rx="10.5" ry="4.6" /></g>
+		<g transform="rotate(-65 48 65)"><ellipse cx="48" cy="65" rx="10.5" ry="4.6" /></g>
+		<g transform="rotate(-80 61 52)"><ellipse cx="61" cy="52" rx="10.5" ry="4.6" /></g>
+	</g>
+</svg>

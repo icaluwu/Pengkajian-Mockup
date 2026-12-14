@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pengkajian Keperawatan Gawat Darurat - RSPAD Gatot Soebroto</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Custom Scrollbar untuk Tab Horizontal di Mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Chip Pilihan Interaktif (Checkbox / Radio) */
+    .chip-option input:checked + .chip-box {
+      background-color: #ecfdf5;
+      border-color: #0d9488;
+      color: #0f766e;
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(13, 148, 136, 0.12);
+    }
+    .chip-option input:checked + .chip-box .chip-check {
+      background-color: #0d9488;
+      border-color: #0d9488;
+      color: #ffffff;
+    }
+
+    /* Animasi Transisi Langkah */
+    .step-panel {
+      display: none;
+      animation: fadeSlide 0.25s ease-out;
+    }
+    .step-panel.active {
+      display: block;
+    }
+    .view-all-mode .step-panel {
+      display: block !important;
+      margin-bottom: 1.75rem;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Range Slider Skala Nyeri */
+    input[type="range"].pain-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(to right, #10b981 0%, #84cc16 25%, #eab308 50%, #f97316 75%, #ef4444 100%);
+      outline: none;
+    }
+    input[type="range"].pain-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0f766e;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    }
+
+    /* Aturan Cetak Ringkasan PDF */
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #summaryModal {
+        position: static !important;
+        background: transparent !important;
+        padding: 0 !important;
+        display: block !important;
+      }
+      #summaryModalContent {
+        box-shadow: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER APLIKASI MODERN -->
+  <header class="no-print bg-gradient-to-r from-teal-800 via-teal-700 to-emerald-700 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/15 backdrop-blur flex items-center justify-center border border-white/25 shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-teal-100 font-medium">Markas Besar TNI Angkatan Darat • RSPAD Gatot Soebroto</div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight">Pengkajian Keperawatan Gawat Darurat</h1>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="hidden md:inline-block text-xs bg-black/20 px-2.5 py-1 rounded-lg text-teal-50">Rev.VI/I/2020/RM-004a.2</span>
+        <button type="button" id="toggleViewBtn" onclick="toggleViewAll()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-medium border border-white/20 transition cursor-pointer">
+          Lihat Semua Bagian
+        </button>
+        <button type="button" onclick="fillSampleData()" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-semibold shadow-sm transition cursor-pointer">
+          Isi Contoh Data
+        </button>
+        <button type="button" onclick="openResetModal()" class="px-3 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white text-xs font-medium transition cursor-pointer">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="w-full bg-teal-950/40 h-1.5">
+      <div id="wizardProgressBar" class="bg-amber-400 h-1.5 transition-all duration-300" style="width: 20%"></div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main id="mainAppContainer" class="no-print max-w-6xl w-full mx-auto px-3 sm:px-5 py-5 flex-1">
+
+    <!-- KARTU IDENTITAS PASIEN (SELALU TAMPIL DI ATAS) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 mb-5">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+          <h2 class="font-bold text-slate-800 text-sm sm:text-base">Identitas Pasien</h2>
+        </div>
+        <span class="text-xs text-slate-500">Wajib diisi untuk rekam medis</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
+        <!-- Nama -->
+        <div class="lg:col-span-4">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap Pasien</label>
+          <input type="text" id="p_nama" placeholder="Contoh: Tn. Budi Santoso" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none transition" />
+        </div>
+
+        <!-- Jenis Kelamin Toggle -->
+        <div class="lg:col-span-2">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Kelamin</label>
+          <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button type="button" id="btnGenderL" onclick="setGender('L')" class="py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition cursor-pointer">Laki-laki (L)</button>
+            <button type="button" id="btnGenderP" onclick="setGender('P')" class="py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition cursor-pointer">Perempuan (P)</button>
+          </div>
+        </div>
+
+        <!-- Tanggal Lahir -->
+        <div class="lg:col-span-2">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Lahir</label>
+          <input type="date" id="p_tgllahir" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none transition" />
+        </div>
+
+        <!-- No. RM -->
+        <div class="lg:col-span-2">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">No. Rekam Medis (RM)</label>
+          <input type="text" id="p_norm" placeholder="00-00-00-00" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none transition" />
+        </div>
+
+        <!-- NIK -->
+        <div class="lg:col-span-2">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">NIK</label>
+          <input type="text" id="p_nik" maxlength="16" placeholder="16 digit NIK" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none transition" />
+        </div>
+      </div>
+    </section>
+
+    <!-- NAVIGASI TAB / WIZARD STEPS -->
+    <nav id="wizardTabsNav" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-2 mb-5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <button type="button" onclick="goToStep(1)" id="tabBtn1" class="step-tab flex-1 min-w-[155px] flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition cursor-pointer bg-teal-50 border border-teal-600 text-teal-900">
+        <span class="step-num w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+        <div>
+          <div class="text-xs font-bold leading-tight">Primer & Nyeri</div>
+          <div class="text-[10px] text-teal-700">ABCD & Skala Nyeri</div>
+        </div>
+      </button>
+
+      <button type="button" onclick="goToStep(2)" id="tabBtn2" class="step-tab flex-1 min-w-[155px] flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition cursor-pointer hover:bg-slate-50 border border-transparent text-slate-600">
+        <span class="step-num w-6 h-6 rounded-full bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0">2</span>
+        <div>
+          <div class="text-xs font-bold leading-tight">Sekunder & Riwayat</div>
+          <div class="text-[10px] text-slate-500">Anatomi & Psikososial</div>
+        </div>
+      </button>
+
+      <button type="button" onclick="goToStep(3)" id="tabBtn3" class="step-tab flex-1 min-w-[155px] flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition cursor-pointer hover:bg-slate-50 border border-transparent text-slate-600">
+        <span class="step-num w-6 h-6 rounded-full bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0">3</span>
+        <div>
+          <div class="text-xs font-bold leading-tight">Fungsi, Jatuh & Gizi</div>
+          <div class="text-[10px] text-slate-500">Risiko, IMT & Diagnosa</div>
+        </div>
+      </button>
+
+      <button type="button" onclick="goToStep(4)" id="tabBtn4" class="step-tab flex-1 min-w-[155px] flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition cursor-pointer hover:bg-slate-50 border border-transparent text-slate-600">
+        <span class="step-num w-6 h-6 rounded-full bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0">4</span>
+        <div>
+          <div class="text-xs font-bold leading-tight">Masalah & Tujuan</div>
+          <div class="text-[10px] text-slate-500">Diagnosa & Target</div>
+        </div>
+      </button>
+
+      <button type="button" onclick="goToStep(5)" id="tabBtn5" class="step-tab flex-1 min-w-[155px] flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition cursor-pointer hover:bg-slate-50 border border-transparent text-slate-600">
+        <span class="step-num w-6 h-6 rounded-full bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0">5</span>
+        <div>
+          <div class="text-xs font-bold leading-tight">Rencana & TTD</div>
+          <div class="text-[10px] text-slate-500">Intervensi & Pengesahan</div>
+        </div>
+      </button>
+    </nav>
+
+    <form id="igdForm" autocomplete="off">
+
+      <!-- =================================================================== -->
+      <!-- LANGKAH 1: PENGKAJIAN PRIMER & NYERI                                -->
+      <!-- =================================================================== -->
+      <div id="step-1" class="step-panel active space-y-5">
+
+        <!-- A. PENGKAJIAN - 1. PRIMARY SURVEY -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-1 rounded-md">A. Pengkajian</span>
+              <h3 class="text-lg font-bold text-slate-800 mt-1">1. Primary Survey (ABCD)</h3>
+            </div>
+            <span class="text-xs text-slate-500">Pilih kondisi yang sesuai pada setiap parameter</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <!-- KARTU 1: AIRWAY -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-7 h-7 rounded-lg bg-sky-600 text-white font-bold text-xs flex items-center justify-center">A</span>
+                <div>
+                  <h4 class="font-bold text-slate-800 text-sm">Airway (Jalan Napas)</h4>
+                  <p class="text-[11px] text-slate-500">Kepatenan jalan napas pasien</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2" id="airwayGroup"></div>
+            </div>
+
+            <!-- KARTU 2: BREATHING -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="w-7 h-7 rounded-lg bg-teal-600 text-white font-bold text-xs flex items-center justify-center">B</span>
+                <div>
+                  <h4 class="font-bold text-slate-800 text-sm">Breathing (Pernapasan)</h4>
+                  <p class="text-[11px] text-slate-500">Pola dan frekuensi napas</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2" id="breathingGroup"></div>
+              <div class="mt-2.5 pt-2.5 border-t border-slate-200 flex items-center gap-2">
+                <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-slate-700">
+                  <input type="checkbox" id="br_rr_cb" class="w-4 h-4 accent-teal-600 rounded">
+                  <span>Frekuensi Napas (RR):</span>
+                </label>
+                <div class="flex items-center bg-white border border-slate-300 rounded-lg px-2.5 py-1">
+                  <input type="number" id="br_rr_val" placeholder="20" class="w-14 text-sm font-semibold text-center outline-none" />
+                  <span class="text-xs text-slate-500 ml-1">x/menit</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- KARTU 3: CIRCULATION -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-rose-600 text-white font-bold text-xs flex items-center justify-center">C</span>
+                <div>
+                  <h4 class="font-bold text-slate-800 text-sm">Circulation (Sirkulasi)</h4>
+                  <p class="text-[11px] text-slate-500">Hemodinamik, perfusi & perdarahan</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <!-- Nadi -->
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nadi (x/menit)</label>
+                  <div class="flex items-center gap-1.5">
+                    <input type="number" id="circ_nadi" placeholder="80" class="w-full border border-slate-300 rounded-lg px-2 py-1 text-sm font-semibold outline-none focus:border-teal-600" />
+                    <span class="text-xs text-slate-500 shrink-0">x/mnt</span>
+                  </div>
+                  <div class="flex gap-1.5 mt-2" id="circPulseStrengthGroup">
+                    <label class="chip-option flex-1 cursor-pointer">
+                      <input type="checkbox" id="circ_kuat" name="circ_pulse_strength" class="hidden">
+                      <div class="chip-box text-center text-xs py-1 rounded-lg border border-slate-200 bg-slate-50">Kuat</div>
+                    </label>
+                    <label class="chip-option flex-1 cursor-pointer">
+                      <input type="checkbox" id="circ_lemah" name="circ_pulse_strength" class="hidden">
+                      <div class="chip-box text-center text-xs py-1 rounded-lg border border-slate-200 bg-slate-50">Lemah</div>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- TD & CRT -->
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-2">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">Tekanan Darah (TD)</label>
+                    <div class="flex items-center gap-1.5">
+                      <input type="text" id="circ_td" placeholder="120/80" class="w-full border border-slate-300 rounded-lg px-2 py-1 text-sm font-semibold outline-none focus:border-teal-600" />
+                      <span class="text-xs text-slate-500 shrink-0">mmHG</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 mb-1">CRT (Capillary Refill)</label>
+                    <div class="flex gap-1.5" id="circCrtGroup">
+                      <label class="chip-option flex-1 cursor-pointer">
+                        <input type="checkbox" id="circ_crt_lt2" name="circ_crt" class="hidden">
+                        <div class="chip-box text-center text-xs py-1 rounded-lg border border-slate-200 bg-slate-50">&lt; 2"</div>
+                      </label>
+                      <label class="chip-option flex-1 cursor-pointer">
+                        <input type="checkbox" id="circ_crt_gt2" name="circ_crt" class="hidden">
+                        <div class="chip-box text-center text-xs py-1 rounded-lg border border-slate-200 bg-slate-50">&gt; 2"</div>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Warna Kulit & Akral -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1.5">Warna Kulit</label>
+                  <div class="flex flex-wrap gap-1.5" id="circSkinColorGroup">
+                    <label class="chip-option flex-1 cursor-pointer">
+                      <input type="checkbox" id="circ_wk_norm" name="circ_skin_color" class="hidden">
+                      <div class="chip-box text-center text-xs py-1 px-2 rounded-lg border border-slate-200 bg-slate-50">Normal</div>
+                    </label>
+                    <label class="chip-option flex-1 cursor-pointer">
+                      <input type="checkbox" id="circ_wk_pucat" name="circ_skin_color" class="hidden">
+                      <div class="chip-box text-center text-xs py-1 px-2 rounded-lg border border-slate-200 bg-slate-50">Pucat</div>
+                    </label>
+                    <label class="chip-option flex-1 cursor-pointer">
+                      <input type="checkbox" id="circ_wk_kuning" name="circ_skin_color" class="hidden">
+                      <div class="chip-box text-center text-xs py-1 px-2 rounded-lg border border-slate-200 bg-slate-50">Kuning</div>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1.5">Akral</label>
+                  <div class="flex gap-1.5" id="circAcralGroup">
+                    <label class="chip-option flex-1 cursor-pointer">
+                      <input type="checkbox" id="circ_akral_hangat" name="circ_acral" class="hidden">
+                      <div class="chip-box text-center text-xs py-1 rounded-lg border border-slate-200 bg-slate-50">Hangat</div>
+                    </label>
+                    <label class="chip-option flex-1 cursor-pointer">
+                      <input type="checkbox" id="circ_akral_dingin" name="circ_acral" class="hidden">
+                      <div class="chip-box text-center text-xs py-1 rounded-lg border border-slate-200 bg-slate-50">Dingin</div>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Perdarahan -->
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1.5">Perdarahan</label>
+                <div class="grid grid-cols-3 gap-1.5" id="circBleedingGroup">
+                  <label class="chip-option cursor-pointer">
+                    <input type="checkbox" id="circ_pd_tidak" name="circ_bleeding" class="hidden">
+                    <div class="chip-box text-center text-xs py-1.5 px-1 rounded-lg border border-slate-200 bg-slate-50">Tidak ada</div>
+                  </label>
+                  <label class="chip-option cursor-pointer">
+                    <input type="checkbox" id="circ_pd_terkontrol" name="circ_bleeding" class="hidden">
+                    <div class="chip-box text-center text-xs py-1.5 px-1 rounded-lg border border-slate-200 bg-slate-50">Terkontrol</div>
+                  </label>
+                  <label class="chip-option cursor-pointer">
+                    <input type="checkbox" id="circ_pd_tdkterkontrol" name="circ_bleeding" class="hidden">
+                    <div class="chip-box text-center text-xs py-1.5 px-1 rounded-lg border border-slate-200 bg-slate-50">Tidak terkontrol</div>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- KARTU 4: DISABILITY -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white font-bold text-xs flex items-center justify-center">D</span>
+                <div>
+                  <h4 class="font-bold text-slate-800 text-sm">Disability (Neurologis)</h4>
+                  <p class="text-[11px] text-slate-500">Kesadaran, pupil, GCS & suhu tubuh</p>
+                </div>
+              </div>
+
+              <!-- Respon AVPU -->
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1.5">Respon</label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="disResponseGroup">
+                  <label class="chip-option cursor-pointer"><input type="checkbox" id="dis_alert" name="dis_response" class="hidden"><div class="chip-box text-center text-xs py-1.5 rounded-lg border border-slate-200 bg-slate-50">Alert</div></label>
+                  <label class="chip-option cursor-pointer"><input type="checkbox" id="dis_pain" name="dis_response" class="hidden"><div class="chip-box text-center text-xs py-1.5 rounded-lg border border-slate-200 bg-slate-50">Pain</div></label>
+                  <label class="chip-option cursor-pointer"><input type="checkbox" id="dis_verbal" name="dis_response" class="hidden"><div class="chip-box text-center text-xs py-1.5 rounded-lg border border-slate-200 bg-slate-50">Verbal</div></label>
+                  <label class="chip-option cursor-pointer"><input type="checkbox" id="dis_unrespons" name="dis_response" class="hidden"><div class="chip-box text-center text-xs py-1.5 rounded-lg border border-slate-200 bg-slate-50">Unrespons</div></label>
+                </div>
+              </div>
+
+              <!-- Pupil -->
+              <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1.5">Pupil</label>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="disPupilGroup">
+                  <label class="chip-option cursor-pointer"><input type="checkbox" id="dis_isokor" name="dis_pupil" class="hidden"><div class="chip-box text-center text-xs py-1.5 rounded-lg border border-slate-200 bg-slate-50">Isokor</div></label>
+                  <label class="chip-option cursor-pointer"><input type="checkbox" id="dis_anisokor" name="dis_pupil" class="hidden"><div class="chip-box text-center text-xs py-1.5 rounded-lg border border-slate-200 bg-slate-50">Anisokor</div></label>
+                  <label class="chip-option cursor-pointer"><input type="checkbox" id="dis_pinpont" name="dis_pupil" class="hidden"><div class="chip-box text-center text-xs py-1.5 rounded-lg border border-slate-200 bg-slate-50">Pin Pont</div></label>
+                  <label class="chip-option cursor-pointer"><input type="checkbox" id="dis_midriasis" name="dis_pupil" class="hidden"><div class="chip-box text-center text-xs py-1.5 rounded-lg border border-slate-200 bg-slate-50">Midriasis</div></label>
+                </div>
+              </div>
+
+              <!-- Reflek Cahaya, GCS & Suhu -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Reflek Cahaya</label>
+                  <div class="flex items-center gap-1">
+                    <input type="text" id="dis_rc_kiri" placeholder="+" class="w-full border border-slate-300 rounded-lg py-1 text-center text-sm font-semibold outline-none focus:border-teal-600" />
+                    <span class="text-slate-400 font-bold">/</span>
+                    <input type="text" id="dis_rc_kanan" placeholder="+" class="w-full border border-slate-300 rounded-lg py-1 text-center text-sm font-semibold outline-none focus:border-teal-600" />
+                  </div>
+                </div>
+
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="text-[11px] font-semibold text-slate-500">GCS (E-V-M)</label>
+                    <span id="gcsTotalBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700">Total: -</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-1">
+                    <input type="number" id="dis_gcs_e" min="1" max="4" oninput="calcGCS()" placeholder="E" class="w-full border border-slate-300 rounded-lg py-1 text-center text-xs font-bold outline-none focus:border-teal-600" />
+                    <input type="number" id="dis_gcs_v" min="1" max="5" oninput="calcGCS()" placeholder="V" class="w-full border border-slate-300 rounded-lg py-1 text-center text-xs font-bold outline-none focus:border-teal-600" />
+                    <input type="number" id="dis_gcs_m" min="1" max="6" oninput="calcGCS()" placeholder="M" class="w-full border border-slate-300 rounded-lg py-1 text-center text-xs font-bold outline-none focus:border-teal-600" />
+                  </div>
+                </div>
+
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">Suhu Tubuh</label>
+                  <div class="flex items-center gap-1">
+                    <input type="number" step="0.1" id="dis_suhu" placeholder="36.5" class="w-full border border-slate-300 rounded-lg px-2 py-1 text-sm font-semibold text-center outline-none focus:border-teal-600" />
+                    <span class="text-xs font-semibold text-slate-500">°C</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- PENGKAJIAN NYERI INTERAKTIF -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-lg font-bold text-slate-800">Pengkajian Nyeri</h3>
+              <p class="text-xs text-slate-500">Bantu pasien menggambarkan keluhan nyeri yang dirasakan</p>
+            </div>
+
+            <!-- 1. Apakah ada nyeri -->
+            <div class="flex items-center gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+              <span class="text-xs font-semibold text-slate-700 px-2">1. Apakah ada nyeri?</span>
+              <button type="button" id="btnNyeriYa" onclick="togglePainState('ya')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-slate-700 shadow-sm">Ya</button>
+              <button type="button" id="btnNyeriTidak" onclick="togglePainState('tidak')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600">Tidak</button>
+            </div>
+          </div>
+
+          <!-- Detail Nyeri -->
+          <div id="painDetailsWrapper" class="space-y-4 transition-opacity duration-200">
+            <!-- 5. Skala Nyeri Visual -->
+            <div class="rounded-xl bg-gradient-to-r from-emerald-50/70 via-amber-50/70 to-rose-50/70 border border-slate-200 p-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <label class="text-xs font-bold text-slate-700">5. Skala Nyeri (0 - 10)</label>
+                <div id="painScaleBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-xs text-xs font-bold text-emerald-700">
+                  <span id="painEmoji" class="text-base">😊</span>
+                  <span>Skor: <span id="painScoreDisplay">0</span> — <span id="painDescDisplay">Tidak Nyeri</span></span>
+                </div>
+              </div>
+              <input type="range" id="nyeri_skala_range" min="0" max="10" value="0" oninput="updatePainScale(this.value)" class="w-full pain-slider my-2" />
+              <div class="flex justify-between text-[10px] font-semibold text-slate-500 px-1">
+                <span>0 (Tidak Nyeri)</span>
+                <span>2</span>
+                <span>4 (Sedang)</span>
+                <span>6</span>
+                <span>8 (Berat)</span>
+                <span>10 (Sangat Berat)</span>
+              </div>
+              <input type="hidden" id="nyeri_skala" value="0 (Tidak Nyeri)" />
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- 2. Penyebab -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">2. Penyebab timbul nyeri</label>
+                <input type="text" id="nyeri_penyebab" placeholder="Contoh: Benturan, luka sayat, nyeri dada..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 outline-none" />
+              </div>
+
+              <!-- 6. Lama nyeri -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">6. Lama nyeri</label>
+                <input type="text" id="nyeri_lama" placeholder="Contoh: ± 30 menit sebelum masuk RS" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 outline-none" />
+              </div>
+
+              <!-- 3. Kualitas Nyeri -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">3. Kualitas Nyeri</label>
+                <div class="grid grid-cols-3 gap-2" id="nyeriKualitasGroup">
+                  <label class="chip-option cursor-pointer"><input type="checkbox" id="nyeri_tumpul" name="nyeri_kualitas" class="hidden"><div class="chip-box text-center text-xs py-2 px-1 rounded-xl border border-slate-200 bg-slate-50">Nyeri tumpul</div></label>
+                  <label class="chip-option cursor-pointer"><input type="checkbox" id="nyeri_tajam" name="nyeri_kualitas" class="hidden"><div class="chip-box text-center text-xs py-2 px-1 rounded-xl border border-slate-200 bg-slate-50">Nyeri tajam</div></label>
+                  <label class="chip-option cursor-pointer"><input type="checkbox" id="nyeri_panas" name="nyeri_kualitas" class="hidden"><div class="chip-box text-center text-xs py-2 px-1 rounded-xl border border-slate-200 bg-slate-50">Panas / terbakar</div></label>
+                </div>
+              </div>
+
+              <!-- 7. Frekuensi Nyeri -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">7. Frekuensi nyeri</label>
+                <div class="grid grid-cols-3 gap-2" id="nyeriFrekuensiGroup">
+                  <label class="chip-option cursor-pointer"><input type="checkbox" id="nyeri_jarang" name="nyeri_frekuensi" class="hidden"><div class="chip-box text-center text-xs py-2 px-1 rounded-xl border border-slate-200 bg-slate-50">Jarang</div></label>
+                  <label class="chip-option cursor-pointer"><input type="checkbox" id="nyeri_hilang" name="nyeri_frekuensi" class="hidden"><div class="chip-box text-center text-xs py-2 px-1 rounded-xl border border-slate-200 bg-slate-50">Hilang timbul</div></label>
+                  <label class="chip-option cursor-pointer"><input type="checkbox" id="nyeri_terus" name="nyeri_frekuensi" class="hidden"><div class="chip-box text-center text-xs py-2 px-1 rounded-xl border border-slate-200 bg-slate-50">Terus menerus</div></label>
+                </div>
+              </div>
+
+              <!-- 4. Lokasi & Menjalar -->
+              <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">4. Lokasi nyeri</label>
+                  <input type="text" id="nyeri_lokasi" placeholder="Bagian tubuh yang terasa nyeri" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Menjalar?</label>
+                  <div class="grid grid-cols-2 gap-2" id="nyeriMenjalarGroup">
+                    <label class="chip-option cursor-pointer"><input type="checkbox" id="nyeri_menjalar_tidak" name="nyeri_menjalar" class="hidden"><div class="chip-box text-center text-xs py-2 rounded-xl border border-slate-200 bg-slate-50">Tidak</div></label>
+                    <label class="chip-option cursor-pointer"><input type="checkbox" id="nyeri_menjalar_ya" name="nyeri_menjalar" class="hidden"><div class="chip-box text-center text-xs py-2 rounded-xl border border-slate-200 bg-slate-50">Ya</div></label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 8. Faktor pemicu -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">8. Faktor-faktor pemicu / yang memperberat</label>
+                <input type="text" id="nyeri_pemicu" placeholder="Contoh: Saat bergerak, menarik napas dalam" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 outline-none" />
+              </div>
+
+              <!-- 9. Faktor pengurang -->
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">9. Faktor-faktor yang mengurangi / menghilangkan nyeri</label>
+                <input type="text" id="nyeri_pengurang" placeholder="Contoh: Istirahat, kompres, posisi setengah duduk" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- LANGKAH 2: SECONDARY SURVEY, RIWAYAT & PSIKOSOSIAL                  -->
+      <!-- =================================================================== -->
+      <div id="step-2" class="step-panel space-y-5">
+
+        <!-- 2. SECONDARY SURVEY -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+          <div class="mb-4 pb-3 border-b border-slate-100">
+            <h3 class="text-lg font-bold text-slate-800">2. Secondary Survey</h3>
+            <p class="text-xs text-slate-500">Klik pada gambar anatomi untuk menandai lokasi luka/cedera, lalu pilih kondisi klinis</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Peta Anatomi Interaktif -->
+            <div class="lg:col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-col items-center">
+              <div class="w-full flex justify-around text-xs font-bold text-slate-700 mb-2">
+                <span>MUKA (Depan)</span>
+                <span>BELAKANG</span>
+              </div>
+              <div class="bg-white rounded-xl border border-slate-200 p-2 shadow-xs cursor-crosshair select-none">
+                <svg id="anatomySvg" class="w-full max-w-[270px] h-auto" viewBox="0 0 240 120" xmlns="http://www.w3.org/2000/svg">
+                  <!-- MUKA -->
+                  <g stroke="#334155" stroke-width="1" fill="#f8fafc">
+                    <ellipse cx="60" cy="14" rx="8" ry="10" />
+                    <path d="M56,23 L56,29 L64,29 L64,23" />
+                    <path d="M56,29 C46,30 40,33 38,39 L24,62 L20,66 L23,68 L28,63 L41,44 L43,62 L41,85 L43,113 L51,113 L55,83 L59,66 L61,66 L65,83 L69,113 L77,113 L79,85 L77,62 L79,44 L92,63 L97,68 L100,66 L96,62 L82,39 C80,33 74,30 64,29 Z" />
+                    <path d="M47,42 Q53,46 59,43 M61,43 Q67,46 73,42" fill="none" stroke-width="0.6" />
+                    <circle cx="51" cy="40" r="0.8" fill="#334155" />
+                    <circle cx="69" cy="40" r="0.8" fill="#334155" />
+                    <circle cx="60" cy="55" r="0.8" fill="#334155" />
+                    <path d="M44,62 Q60,68 76,62" fill="none" stroke-width="0.6" />
+                  </g>
+                  <!-- BELAKANG -->
+                  <g stroke="#334155" stroke-width="1" fill="#f8fafc">
+                    <ellipse cx="180" cy="14" rx="8" ry="10" />
+                    <path d="M172,13 C172,6 188,6 188,13" fill="#e2e8f0" stroke-width="0.6" />
+                    <path d="M176,23 L176,29 L184,29 L184,23" />
+                    <path d="M176,29 C166,30 160,33 158,39 L144,62 L140,66 L143,68 L148,63 L161,44 L163,62 L161,85 L163,113 L171,113 L175,83 L179,66 L181,66 L185,83 L189,113 L197,113 L199,85 L197,62 L199,44 L212,63 L217,68 L220,66 L216,62 L202,39 C200,33 194,30 184,29 Z" />
+                    <line x1="180" y1="29" x2="180" y2="63" stroke-width="0.6" stroke-dasharray="2,1" />
+                    <path d="M167,38 Q173,44 176,37 M184,37 Q187,44 193,38" fill="none" stroke-width="0.6" />
+                    <path d="M163,62 Q171,69 180,64 Q189,69 197,62" fill="none" stroke-width="0.6" />
+                  </g>
+                  <g id="anatomyMarkers"></g>
+                </svg>
+              </div>
+              <div class="w-full mt-2.5 flex items-center justify-between text-xs">
+                <span class="text-slate-500">Titik ditandai: <strong id="markerCount" class="text-rose-600">0</strong></span>
+                <button type="button" onclick="clearAnatomyMarkers()" class="text-rose-600 hover:underline font-medium cursor-pointer">Hapus Semua Titik</button>
+              </div>
+              <div id="markerListChips" class="w-full flex flex-wrap gap-1.5 mt-2"></div>
+            </div>
+
+            <!-- Pilihan Kondisi Secondary Survey -->
+            <div class="lg:col-span-7 space-y-3">
+              <label class="block text-xs font-bold text-slate-700">Temuan Pemeriksaan Fisik / Cedera:</label>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="secondarySurveyChips"></div>
+
+              <div class="pt-1">
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 mb-1.5 cursor-pointer">
+                  <input type="checkbox" id="ss_lainnya_cb" class="w-4 h-4 accent-teal-600 rounded">
+                  <span>Lainnya (Sebutkan):</span>
+                </label>
+                <input type="text" id="ss_lainnya_txt" placeholder="Tuliskan temuan lain bila ada..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- a. KELUHAN SAAT INI & RIWAYAT -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
+          <h3 class="text-base font-bold text-slate-800 pb-2 border-b border-slate-100">a. Keluhan Saat Ini & Riwayat Medis</h3>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Keluhan saat ini / mekanisme kejadian</label>
+            <textarea id="keluhan_saat_ini" rows="3" placeholder="Jelaskan keluhan utama pasien atau kronologi/mekanisme kejadian..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 outline-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Riwayat Penyakit Dahulu</label>
+              <textarea id="riwayat_dahulu" rows="2" placeholder="Contoh: Hipertensi, Diabetes Melitus, Asma, atau Tidak ada" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 outline-none"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1 flex items-center justify-between">
+                <span>Riwayat Alergi</span>
+                <span id="allergyAlertBadge" class="hidden text-[11px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full">⚠️ Perhatian Alergi</span>
+              </label>
+              <textarea id="riwayat_alergi" rows="2" oninput="checkAllergyHighlight(this.value)" placeholder="Sebutkan alergi obat/makanan, atau ketik 'Tidak ada'" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 outline-none transition"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- b. RIWAYAT PSIKOSOSIAL DAN SPIRITUAL -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-5">
+          <h3 class="text-base font-bold text-slate-800 pb-2 border-b border-slate-100">b. Riwayat Psikososial dan Spiritual</h3>
+
+          <!-- 1) Status Psikologi -->
+          <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-700">1) Status Psikologi</label>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="psikologiChips"></div>
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
+              <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 shrink-0 cursor-pointer">
+                <input type="checkbox" id="psi_lainnya_cb" class="w-4 h-4 accent-teal-600 rounded">
+                <span>Lainnya, Sebutkan:</span>
+              </label>
+              <input type="text" id="psi_lainnya_txt" placeholder="Keterangan status psikologi lainnya..." class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-600 outline-none" />
+            </div>
+          </div>
+
+          <!-- 2) Status Mental -->
+          <div class="space-y-2 pt-3 border-t border-slate-100">
+            <label class="block text-xs font-bold text-slate-700">2) Status Mental</label>
+            <label class="chip-option block cursor-pointer">
+              <input type="checkbox" id="men_sadar" class="hidden">
+              <div class="chip-box inline-flex items-center gap-2 text-xs py-2 px-3 rounded-xl border border-slate-200 bg-slate-50">
+                <span class="chip-check w-4 h-4 rounded border border-slate-400 flex items-center justify-center text-[10px]">✓</span>
+                <span>Sadar dan orientasi baik</span>
+              </div>
+            </label>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 mb-1 cursor-pointer">
+                  <input type="checkbox" id="men_masalah_cb" class="w-4 h-4 accent-teal-600 rounded">
+                  <span>Ada masalah perilaku, Sebutkan:</span>
+                </label>
+                <input type="text" id="men_masalah_txt" placeholder="Jelaskan masalah perilaku..." class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-600 outline-none" />
+              </div>
+              <div>
+                <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 mb-1 cursor-pointer">
+                  <input type="checkbox" id="men_kekerasan_cb" class="w-4 h-4 accent-teal-600 rounded">
+                  <span>Perilaku kekerasan yang dialami pasien sebelumnya:</span>
+                </label>
+                <input type="text" id="men_kekerasan_txt" placeholder="Jelaskan bila ada..." class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-600 outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 3) Status Sosial -->
+          <div class="space-y-3 pt-3 border-t border-slate-100">
+            <label class="block text-xs font-bold text-slate-700">3) Status Sosial</label>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <span class="block text-xs text-slate-600 mb-1.5">Hubungan pasien dengan anggota keluarga:</span>
+                <div class="grid grid-cols-2 gap-2" id="sosHubGroup">
+                  <label class="chip-option cursor-pointer"><input type="checkbox" id="sos_hub_baik" name="sos_hub" class="hidden"><div class="chip-box text-center text-xs py-2 rounded-xl border border-slate-200 bg-slate-50">Baik</div></label>
+                  <label class="chip-option cursor-pointer"><input type="checkbox" id="sos_hub_tidak" name="sos_hub" class="hidden"><div class="chip-box text-center text-xs py-2 rounded-xl border border-slate-200 bg-slate-50">Tidak Baik</div></label>
+                </div>
+              </div>
+              <div>
+                <span class="block text-xs text-slate-600 mb-1.5">Tempat tinggal:</span>
+                <div class="grid grid-cols-3 gap-1.5 mb-1.5" id="sosTempatGroup">
+                  <label class="chip-option cursor-pointer"><input type="checkbox" id="sos_rumah" name="sos_tempat" class="hidden"><div class="chip-box text-center text-xs py-1.5 rounded-xl border border-slate-200 bg-slate-50">Rumah</div></label>
+                  <label class="chip-option cursor-pointer"><input type="checkbox" id="sos_apartemen" name="sos_tempat" class="hidden"><div class="chip-box text-center text-xs py-1.5 rounded-xl border border-slate-200 bg-slate-50">Apartemen</div></label>
+                  <label class="chip-option cursor-pointer"><input type="checkbox" id="sos_panti" name="sos_tempat" class="hidden"><div class="chip-box text-center text-xs py-1.5 rounded-xl border border-slate-200 bg-slate-50">Panti</div></label>
+                </div>
+                <div class="flex items-center gap-2">
+                  <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 shrink-0 cursor-pointer">
+                    <input type="checkbox" id="sos_lainnya_cb" class="w-4 h-4 accent-teal-600 rounded">
+                    <span>Lainnya:</span>
+                  </label>
+                  <input type="text" id="sos_lainnya_txt" placeholder="Sebutkan tempat tinggal" class="flex-1 rounded-xl border border-slate-300 px-2.5 py-1 text-xs focus:border-teal-600 outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Kerabat terdekat -->
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+              <div class="text-xs font-semibold text-slate-700 mb-2">Kerabat terdekat yang dapat dihubungi:</div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label class="block text-[11px] text-slate-500 mb-0.5">Nama</label>
+                  <input type="text" id="kerabat_nama" placeholder="Nama kerabat" class="w-full bg-white rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm outline-none focus:border-teal-600" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-500 mb-0.5">Hubungan</label>
+                  <input type="text" id="kerabat_hubungan" placeholder="Istri / Suami / Anak" class="w-full bg-white rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm outline-none focus:border-teal-600" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-500 mb-0.5">Telepon</label>
+                  <input type="tel" id="kerabat_telepon" placeholder="08xx-xxxx-xxxx" class="w-full bg-white rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm outline-none focus:border-teal-600" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4) Status Ekonomi -->
+          <div class="space-y-2 pt-3 border-t border-slate-100">
+            <label class="block text-xs font-bold text-slate-700">4) Status Ekonomi</label>
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2" id="ekonomiChips"></div>
+            <div class="flex items-center gap-2 pt-1">
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 shrink-0 cursor-pointer">
+                <input type="checkbox" id="eko_lainnya_cb" class="w-4 h-4 accent-teal-600 rounded">
+                <span>Lainnya:</span>
+              </label>
+              <input type="text" id="eko_lainnya_txt" placeholder="Sebutkan penjamin / biaya lainnya..." class="flex-1 rounded-xl border border-slate-300 px-3 py-1.5 text-sm focus:border-teal-600 outline-none" />
+            </div>
+          </div>
+
+          <!-- 5) Status Spiritual & 6) Nilai-nilai -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+            <div class="space-y-2.5">
+              <label class="block text-xs font-bold text-slate-700">5) Status Spiritual</label>
+              <div>
+                <label class="block text-[11px] text-slate-600 mb-1">Kegiatan keagamaan yang biasa dilakukan</label>
+                <input type="text" id="spi_biasa" placeholder="Contoh: Sholat 5 waktu, berdoa, ibadah minggu" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-teal-600" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-slate-600 mb-1">Kegiatan spiritual yang dibutuhkan selama perawatan</label>
+                <input type="text" id="spi_perawatan" placeholder="Contoh: Bimbingan rohani / doa" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-teal-600" />
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              <label class="block text-xs font-bold text-slate-700">6) Nilai-nilai</label>
+              <div>
+                <label class="block text-[11px] text-slate-600 mb-1">Nilai-nilai budaya dan kepercayaan yang diyakini pasien</label>
+                <textarea id="nilai_budaya" rows="3" placeholder="Tuliskan nilai budaya/kepercayaan khusus bila ada..." class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-teal-600"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- LANGKAH 3: FUNGSI, RISIKO JATUH, NUTRISI & DIAGNOSA                 -->
+      <!-- =================================================================== -->
+      <div id="step-3" class="step-panel space-y-5">
+
+        <!-- c. PENGKAJIAN FUNGSI -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+          <h3 class="text-base font-bold text-slate-800 mb-3">c. Pengkajian Fungsi</h3>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <span class="text-sm font-medium text-slate-700">Aktifitas sehari-hari:</span>
+            <div class="grid grid-cols-2 gap-2.5 sm:w-80" id="fungsiGroup">
+              <label class="chip-option cursor-pointer"><input type="checkbox" id="fungsi_mandiri" name="fungsi_adl" class="hidden"><div class="chip-box text-center text-xs py-2 rounded-xl border border-slate-200 bg-white">Mandiri</div></label>
+              <label class="chip-option cursor-pointer"><input type="checkbox" id="fungsi_bantuan" name="fungsi_adl" class="hidden"><div class="chip-box text-center text-xs py-2 rounded-xl border border-slate-200 bg-white">Dengan bantuan</div></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- d. PENGKAJIAN RISIKO PASIEN JATUH -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <div>
+              <h3 class="text-base font-bold text-slate-800">d. Pengkajian Risiko Pasien Jatuh</h3>
+              <p class="text-xs text-slate-500">Jawab 3 pertanyaan skrining risiko jatuh berikut</p>
+            </div>
+            <span id="fallRiskStatusBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Belum dinilai</span>
+          </div>
+
+          <div class="space-y-2.5">
+            <!-- Q1 -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+              <span class="text-sm text-slate-800">• Apakah pernah jatuh dalam 3 bulan terakhir ?</span>
+              <div class="grid grid-cols-2 gap-2 sm:w-44 shrink-0" id="jatuhQ1Group">
+                <label class="chip-option cursor-pointer"><input type="checkbox" id="jatuh_q1_ya" name="jatuh_q1" onchange="evaluateFallRisk()" class="hidden"><div class="chip-box text-center text-xs py-1.5 rounded-lg border border-slate-200 bg-white">Ya</div></label>
+                <label class="chip-option cursor-pointer"><input type="checkbox" id="jatuh_q1_tidak" name="jatuh_q1" onchange="evaluateFallRisk()" class="hidden"><div class="chip-box text-center text-xs py-1.5 rounded-lg border border-slate-200 bg-white">Tidak</div></label>
+              </div>
+            </div>
+            <!-- Q2 -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+              <span class="text-sm text-slate-800">• Apakah menggunakan alat bantu ? (Alat bantu jalan, tongkat , dll)</span>
+              <div class="grid grid-cols-2 gap-2 sm:w-44 shrink-0" id="jatuhQ2Group">
+                <label class="chip-option cursor-pointer"><input type="checkbox" id="jatuh_q2_ya" name="jatuh_q2" onchange="evaluateFallRisk()" class="hidden"><div class="chip-box text-center text-xs py-1.5 rounded-lg border border-slate-200 bg-white">Ya</div></label>
+                <label class="chip-option cursor-pointer"><input type="checkbox" id="jatuh_q2_tidak" name="jatuh_q2" onchange="evaluateFallRisk()" class="hidden"><div class="chip-box text-center text-xs py-1.5 rounded-lg border border-slate-200 bg-white">Tidak</div></label>
+              </div>
+            </div>
+            <!-- Q3 -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-slate-50/70">
+              <span class="text-sm text-slate-800">• Apakah ada kesulitan berjalan ?</span>
+              <div class="grid grid-cols-2 gap-2 sm:w-44 shrink-0" id="jatuhQ3Group">
+                <label class="chip-option cursor-pointer"><input type="checkbox" id="jatuh_q3_ya" name="jatuh_q3" onchange="evaluateFallRisk()" class="hidden"><div class="chip-box text-center text-xs py-1.5 rounded-lg border border-slate-200 bg-white">Ya</div></label>
+                <label class="chip-option cursor-pointer"><input type="checkbox" id="jatuh_q3_tidak" name="jatuh_q3" onchange="evaluateFallRisk()" class="hidden"><div class="chip-box text-center text-xs py-1.5 rounded-lg border border-slate-200 bg-white">Tidak</div></label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Intervensi Risiko Jatuh (Otomatis highlight jika salah satu Ya) -->
+          <div id="fallInterventionBox" class="rounded-xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200">
+            <div class="flex items-start gap-2.5 mb-3">
+              <span id="fallAlertIcon" class="text-lg">🛡️</span>
+              <div>
+                <div id="fallAlertTitle" class="text-xs font-bold text-slate-800">Apabila salah satu jawabannya adalah “Ya” maka lakukan Intervensi Pasien Risiko Jatuh dibawah ini :</div>
+                <p id="fallAlertSubtitle" class="text-[11px] text-slate-500 mt-0.5">Centang tindakan pencegahan risiko jatuh yang telah dilakukan</p>
+              </div>
+            </div>
+            <div class="space-y-2">
+              <label class="chip-option block cursor-pointer">
+                <input type="checkbox" id="jatuh_int1" class="hidden">
+                <div class="chip-box flex items-center gap-2.5 text-xs py-2.5 px-3 rounded-xl border border-slate-200 bg-white">
+                  <span class="chip-check w-4 h-4 rounded border border-slate-400 flex items-center justify-center text-[10px]">✓</span>
+                  <span>1. Pasang pagar pengaman dan kunci roda tempat tidur</span>
+                </div>
+              </label>
+              <label class="chip-option block cursor-pointer">
+                <input type="checkbox" id="jatuh_int2" class="hidden">
+                <div class="chip-box flex items-center gap-2.5 text-xs py-2.5 px-3 rounded-xl border border-slate-200 bg-white">
+                  <span class="chip-check w-4 h-4 rounded border border-slate-400 flex items-center justify-center text-[10px]">✓</span>
+                  <span>2. Edukasi Pencegahan Risiko Jatuh</span>
+                </div>
+              </label>
+              <label class="chip-option block cursor-pointer">
+                <input type="checkbox" id="jatuh_int3" class="hidden">
+                <div class="chip-box flex items-center gap-2.5 text-xs py-2.5 px-3 rounded-xl border border-slate-200 bg-white">
+                  <span class="chip-check w-4 h-4 rounded border border-slate-400 flex items-center justify-center text-[10px]">✓</span>
+                  <span>3. Pasang Sign Clip Fall Risk Pada Gelang Identitas Pasien</span>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- e. NUTRISI & DIAGNOSA MEDIS -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6 space-y-5">
+          <div>
+            <h3 class="text-base font-bold text-slate-800 mb-3">e. Nutrisi</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Tinggi Badan (TB)</label>
+                <div class="flex items-center bg-white border border-slate-300 rounded-lg px-2.5 py-1.5">
+                  <input type="number" step="0.1" id="nut_tb" oninput="calcIMT()" placeholder="170" class="w-full text-sm font-bold outline-none" />
+                  <span class="text-xs text-slate-500">cm</span>
+                </div>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Berat Badan (BB)</label>
+                <div class="flex items-center bg-white border border-slate-300 rounded-lg px-2.5 py-1.5">
+                  <input type="number" step="0.1" id="nut_bb" oninput="calcIMT()" placeholder="65" class="w-full text-sm font-bold outline-none" />
+                  <span class="text-xs text-slate-500">kg</span>
+                </div>
+              </div>
+              <div class="bg-teal-50/70 p-3 rounded-xl border border-teal-200">
+                <div class="flex items-center justify-between mb-1">
+                  <label class="text-xs font-semibold text-teal-900">IMT (Otomatis)</label>
+                  <span id="imtCategoryBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white text-teal-700">-</span>
+                </div>
+                <div class="flex items-center bg-white border border-teal-300 rounded-lg px-2.5 py-1.5">
+                  <input type="text" id="nut_imt" placeholder="0.0" class="w-full text-sm font-bold text-teal-800 outline-none" />
+                  <span class="text-xs text-slate-500">kg/m²</span>
+                </div>
+              </div>
+              <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <label class="block text-xs font-semibold text-slate-600 mb-1">LILA</label>
+                <div class="flex items-center bg-white border border-slate-300 rounded-lg px-2.5 py-1.5">
+                  <input type="number" step="0.1" id="nut_lila" placeholder="28" class="w-full text-sm font-bold outline-none" />
+                  <span class="text-xs text-slate-500">cm</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status Gizi:</label>
+              <div class="grid grid-cols-3 gap-2.5 max-w-md" id="statusGiziGroup">
+                <label class="chip-option cursor-pointer"><input type="checkbox" id="gizi_baik" name="status_gizi" class="hidden"><div class="chip-box text-center text-xs py-2 rounded-xl border border-slate-200 bg-slate-50">Baik</div></label>
+                <label class="chip-option cursor-pointer"><input type="checkbox" id="gizi_cukup" name="status_gizi" class="hidden"><div class="chip-box text-center text-xs py-2 rounded-xl border border-slate-200 bg-slate-50">Cukup</div></label>
+                <label class="chip-option cursor-pointer"><input type="checkbox" id="gizi_buruk" name="status_gizi" class="hidden"><div class="chip-box text-center text-xs py-2 rounded-xl border border-slate-200 bg-slate-50">Buruk</div></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100">
+            <label class="block text-sm font-bold text-slate-800 mb-1.5">Diagnosa Medis</label>
+            <textarea id="diagnosa_medis" rows="2" placeholder="Tuliskan diagnosa medis sementara atau kerja..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:border-teal-600 outline-none"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- LANGKAH 4: B. MASALAH KEPERAWATAN & TUJUAN TERUKUR                  -->
+      <!-- =================================================================== -->
+      <div id="step-4" class="step-panel space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-1 rounded-md">Bagian B</span>
+              <h3 class="text-lg font-bold text-slate-800 mt-1">B. Masalah Keperawatan & Tujuan Terukur</h3>
+            </div>
+            <!-- Search filter -->
+            <div class="relative w-full sm:w-64">
+              <input type="text" oninput="filterStep4(this.value)" placeholder="Cari masalah / tujuan..." class="w-full rounded-xl border border-slate-300 pl-8 pr-3 py-1.5 text-xs focus:border-teal-600 outline-none" />
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+          </div>
+
+          <!-- Daftar Masalah Keperawatan -->
+          <div class="mb-6">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">1. Pilih Masalah Keperawatan</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2" id="masalahKeperawatanList"></div>
+          </div>
+
+          <!-- Daftar Tujuan Terukur -->
+          <div class="pt-4 border-t border-slate-200">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">2. Tujuan Terukur & Kriteria Hasil</h4>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5" id="tujuanTerukurList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- LANGKAH 5: C. RENCANA KEPERAWATAN & PENGESAHAN                      -->
+      <!-- =================================================================== -->
+      <div id="step-5" class="step-panel space-y-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-1 rounded-md">Bagian C</span>
+              <h3 class="text-lg font-bold text-slate-800 mt-1">C. Rencana Keperawatan</h3>
+              <p class="text-xs text-slate-500">Pilih tindakan keperawatan gawat darurat yang direncanakan (<strong id="rkCounter" class="text-teal-700">0</strong> tindakan dipilih)</p>
+            </div>
+            <!-- Search filter rencana keperawatan -->
+            <div class="relative w-full sm:w-64">
+              <input type="text" oninput="filterRencana(this.value)" placeholder="Filter tindakan keperawatan..." class="w-full rounded-xl border border-slate-300 pl-8 pr-3 py-1.5 text-xs focus:border-teal-600 outline-none" />
+              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2" id="rencanaKeperawatanList"></div>
+        </div>
+
+        <!-- PENGESAHAN PERAWAT -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+          <h3 class="text-base font-bold text-slate-800 mb-4 pb-2 border-b border-slate-100">Pengesahan Perawat Yang Melakukan Pengkajian</h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+            <div class="md:col-span-6 space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+                  <input type="date" id="ttd_tanggal" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 outline-none" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-600 mb-1">Jam</label>
+                  <input type="time" id="ttd_jam" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 outline-none" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Perawat Yang Melakukan Pengkajian</label>
+                <input type="text" id="ttd_nama" placeholder="Contoh: Ns. Rina Marlina, S.Kep" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-medium focus:border-teal-600 outline-none" />
+              </div>
+            </div>
+
+            <!-- Pad Tanda Tangan Digital -->
+            <div class="md:col-span-6">
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-xs font-semibold text-slate-600">Tanda Tangan Digital Perawat</label>
+                <button type="button" onclick="clearSignature()" class="text-xs text-rose-600 hover:underline font-medium cursor-pointer">Hapus Tanda Tangan</button>
+              </div>
+              <div class="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-1.5 flex justify-center">
+                <canvas id="signatureCanvas" width="360" height="115" class="w-full max-w-[360px] h-[115px] bg-white rounded-lg cursor-crosshair touch-none"></canvas>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1 text-center">Goreskan tanda tangan menggunakan jari atau mouse pada kotak putih di atas</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </form>
+
+    <!-- BAR NAVIGASI BAWAH (SEBELUMNYA / SELANJUTNYA / RINGKASAN) -->
+    <div id="wizardBottomNav" class="mt-6 bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-3">
+      <button type="button" id="prevStepBtn" onclick="changeStep(-1)" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs sm:text-sm font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+        ← Sebelumnya
+      </button>
+
+      <div class="text-xs font-medium text-slate-500">
+        Langkah <span id="currentStepLabel" class="font-bold text-teal-700">1</span> dari 5
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openSummaryModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Simpan / Lihat Ringkasan Rekam Medis
+        </button>
+        <button type="button" id="nextStepBtn" onclick="changeStep(1)" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+          Selanjutnya →
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL RINGKASAN REKAM MEDIS & SIAP CETAK PDF                          -->
+  <!-- ===================================================================== -->
+  <div id="summaryModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div id="summaryModalContent" class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Header Modal -->
+      <div class="no-print px-5 py-3.5 bg-teal-800 text-white flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Ringkasan Pengkajian Keperawatan Gawat Darurat</h3>
+          <p class="text-xs text-teal-100">RSPAD Gatot Soebroto • Rev.VI/I/2020/RM-004a.2</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="window.print()" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs cursor-pointer flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+            Cetak / Simpan PDF
+          </button>
+          <button type="button" onclick="closeSummaryModal()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer">
+            Tutup
+          </button>
+        </div>
+      </div>
+
+      <!-- Body Ringkasan -->
+      <div id="summaryBody" class="p-5 sm:p-7 overflow-y-auto space-y-5 text-sm text-slate-800"></div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI RESET -->
+  <div id="resetModal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl">
+      <h3 class="font-bold text-base text-slate-900 mb-1">Reset Seluruh Formulir?</h3>
+      <p class="text-xs text-slate-600 mb-4 leading-relaxed">Semua data identitas, pilihan pengkajian, penanda anatomi, dan tanda tangan akan dihapus.</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeResetModal()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Batal</button>
+        <button type="button" onclick="executeReset()" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 cursor-pointer">Ya, Reset Semua</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFIKASI -->
+  <div id="toastBox" class="no-print hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    // =========================================================================
+    // DATA MASTER FORMULIR (100% SESUAI DOKUMEN ASLI)
+    // =========================================================================
+    const DATA_AIRWAY = [
+      { id: 'aw_bebas', label: 'Bebas' },
+      { id: 'aw_gargling', label: 'Gargling' },
+      { id: 'aw_stridor', label: 'Stridor' },
+      { id: 'aw_wheezing', label: 'Wheezing' },
+      { id: 'aw_ronchi', label: 'Ronchi' },
+      { id: 'aw_terintubasi', label: 'Terintubasi' }
+    ];
+
+    const DATA_BREATHING = [
+      { id: 'br_spontan', label: 'Spontan' },
+      { id: 'br_retraksi', label: 'Retraksi dada' },
+      { id: 'br_tachipneu', label: 'Tachipneu' },
+      { id: 'br_dispneu', label: 'Dispneu' },
+      { id: 'br_apneu', label: 'Apneu' },
+      { id: 'br_venmek', label: 'Ventilasi mekanik' },
+      { id: 'br_ventilator', label: 'Memakai Ventilator' }
+    ];
+
+    const DATA_SECONDARY = [
+      { id: 'ss_nyeri', label: 'Nyeri' },
+      { id: 'ss_keterbatasan', label: 'Keterbatasan gerak' },
+      { id: 'ss_deformitas', label: 'Deformitas' },
+      { id: 'ss_abrasi', label: 'Abrasi' },
+      { id: 'ss_laserasi', label: 'Laserasi' },
+      { id: 'ss_kontusio', label: 'Kontusio' },
+      { id: 'ss_lukabakar', label: 'Luka bakar' },
+      { id: 'ss_gigitan', label: 'Gigitan' },
+      { id: 'ss_tusuk', label: 'Tusuk' },
+      { id: 'ss_vappertum', label: 'V. Appertum' },
+      { id: 'ss_ptichiae', label: 'Ptichiae' }
+    ];
+
+    const DATA_PSIKOLOGI = [
+      { id: 'psi_cemas', label: 'Cemas' },
+      { id: 'psi_takut', label: 'Takut' },
+      { id: 'psi_marah', label: 'Marah' },
+      { id: 'psi_sedih', label: 'Sedih' },
+      { id: 'psi_bunuhdiri', label: 'Kecenderungan Bunuh Diri' }
+    ];
+
+    const DATA_EKONOMI = [
+      { id: 'eko_dinas', label: 'Dinas' },
+      { id: 'eko_asuransi', label: 'Asuransi' },
+      { id: 'eko_sendiri', label: 'Biaya Sendiri' },
+      { id: 'eko_perusahaan', label: 'Perusahaan' },
+      { id: 'eko_jaminan', label: 'Jaminan' }
+    ];
+
+    const DATA_MASALAH_KEPERAWATAN = [
+      { id: 'mk_1', label: 'Gangguan jalan nafas' },
+      { id: 'mk_2', label: 'Tidak efektifnya bersihan jalan nafas' },
+      { id: 'mk_3', label: 'Pola nafas tidak efektif' },
+      { id: 'mk_4', label: 'Gangguan pertukaran gas' },
+      { id: 'mk_5', label: 'Penurunan curah jantung' },
+      { id: 'mk_6', label: 'Ketidakefektifan perfusi jaringan serebral' },
+      { id: 'mk_7', label: 'Gangguan rasa nyaman nyeri' },
+      { id: 'mk_8', label: 'Gangguan risiko volume cairan tubuh' },
+      { id: 'mk_9', label: 'Risiko gangguan termoregulasi' },
+      { id: 'mk_10', label: 'Retensi urin' },
+      { id: 'mk_11', label: 'Risiko/ aktual infeksi' },
+      { id: 'mk_12', label: 'Konstipasi' },
+      { id: 'mk_13', label: 'Risiko/ aktual perilaku kekerasan' }
+    ];
+
+    const DATA_TUJUAN_TERUKUR = [
+      {
+        id: 'tt_1', title: 'Jalan napas bebas',
+        subs: [
+          { id: 'tt_1a', label: 'Tidak ada sumbatan' },
+          { id: 'tt_1b', label: 'Pergerakan dada seimbang' },
+          { id: 'tt_1c', label: 'Tidak ada sionasis' }
+        ]
+      },
+      {
+        id: 'tt_2', title: 'Bersihan jalan nafas efektif',
+        subs: [
+          { id: 'tt_2a', label: 'Suara nafas vesikuler' },
+          { id: 'tt_2b', label: 'RR 16-24 X/ Menit' },
+          { id: 'tt_2c', label: 'Sat O2 95-100%' }
+        ]
+      },
+      {
+        id: 'tt_3', title: 'Pola nafas efektif',
+        subs: [
+          { id: 'tt_3a', label: 'RR 16-24 X/ Menit' },
+          { id: 'tt_3b', label: 'Tidak menggunakan alat bantu nafas' }
+        ]
+      },
+      {
+        id: 'tt_4', title: 'Pertukaran gas adekuat',
+        subs: [
+          { id: 'tt_4a', label: 'Suara nafas vesikuler' },
+          { id: 'tt_4b', label: 'RR 16-24 X/ Menit' }
+        ]
+      },
+      {
+        id: 'tt_5', title: 'Curah jantung adekuat',
+        subs: [
+          { id: 'tt_5a_cb', label: 'TD', inputId: 'tt_5a_td', unit: 'mmHg' },
+          { id: 'tt_5b_cb', label: 'Nadi', inputId: 'tt_5b_nadi', unit: 'x/mnt' },
+          { id: 'tt_5c', label: 'Akral hangat' },
+          { id: 'tt_5d', label: 'Urine output 0,5 ml/kgBB/jam' }
+        ]
+      },
+      {
+        id: 'tt_6', title: 'Perfusi jaringan cerebral adekuat',
+        subs: [
+          { id: 'tt_6a', label: 'Kesadaran Compos Mentis' },
+          { id: 'tt_6b', label: 'GCS 12-15' },
+          { id: 'tt_6c', label: 'Pupil isokor dan reflek cahaya positif' },
+          { id: 'tt_6d_cb', label: 'TD', inputId: 'tt_6d_td', unit: 'mmHg' },
+          { id: 'tt_6e', label: 'Suhu badan 36-37 °C' },
+          { id: 'tt_6f', label: 'Saturasi O2 95-100%' }
+        ]
+      },
+      {
+        id: 'tt_7', title: 'Nyeri hilang',
+        subs: [
+          { id: 'tt_7a', label: 'Ekspresi wajah rileks' },
+          { id: 'tt_7b', label: 'Sikap tubuh rikes' },
+          { id: 'tt_7c', label: 'Skala nyeri 0' }
+        ]
+      },
+      {
+        id: 'tt_8', title: 'Volume cairan tubuh seimbang',
+        subs: [
+          { id: 'tt_8a', label: 'Suhu badan 36-37 °C' },
+          { id: 'tt_8b_cb', label: 'Nadi', inputId: 'tt_8b_nadi', unit: 'x/mnt' }
+        ]
+      },
+      {
+        id: 'tt_9', title: 'Mempertahankan Normatermi',
+        subs: [
+          { id: 'tt_9a', label: 'Akral hangat' },
+          { id: 'tt_9b', label: 'Bayi menangis kuat dan aktif' },
+          { id: 'tt_9c', label: 'Refleks hisap baik' },
+          { id: 'tt_9d', label: 'Tidak ada sklerema' },
+          { id: 'tt_9e', label: 'Tidak ada Curtis mamomarta' },
+          { id: 'tt_9f', label: 'Bayi suhu 36.5-37.5°C, Pernafasan 40-60 kali/ menit' }
+        ]
+      },
+      {
+        id: 'tt_10', title: 'Menegakkan kembali pola berkemih',
+        subs: [
+          { id: 'tt_10a', label: 'Mengosongkan kandung kemih dengan baik' }
+        ]
+      },
+      {
+        id: 'tt_11', title: 'Tidak terjadi infeksi',
+        subs: [
+          { id: 'tt_11a', label: 'Suhu tubuh 36-37 °C' },
+          { id: 'tt_11b', label: 'Leukosit 5.000-10.000' },
+          { id: 'tt_11c', label: 'Melakukan tindakan invasive dengan sterilisasi' }
+        ]
+      },
+      {
+        id: 'tt_12', title: 'Menetapkan pola regular dari pergerakan usus',
+        subs: [
+          { id: 'tt_12a', label: 'Ada pergerakan usus' },
+          { id: 'tt_12b', label: 'Feses dapat lewat dengan mudah' }
+        ]
+      },
+      {
+        id: 'tt_13', title: 'Mampu membina hubungan saling percaya',
+        subs: [
+          { id: 'tt_13a', label: 'Wajah cerah' },
+          { id: 'tt_13b', label: 'Ada kontak mata' }
+        ]
+      }
+    ];
+
+    const DATA_RENCANA_KEPERAWATAN = [
+      'Lakukan manuver jaw trust, head thilt dan chin lift.',
+      'Keluarkan benda asing, lakukan suction, needle cricothyroidectomy',
+      'Pasang OPA, NPA, ETT, stabilisasi cervical (collar brace).',
+      'Suction bronchial washing',
+      'Melakukan nebulizer',
+      'Melakukan intubasi',
+      'Melakukan pemasangan ventilator',
+      'Berikan O2 sesuai kebutuhan melalui nasal canula / masker.',
+      'Monitor Sa O2',
+      'Pasang infus, sampel darah, cek AGD.',
+      'Hentikan perdarahan, KIE banyak minum.',
+      'Berikan cairan intravena, cairan koloid, darah atau produk darah,',
+      'Awasi tetesan cairan',
+      'Memberikan infuse/ obat dengan infuse pump atau syringe pump',
+      'Memberikan injeksi IV /IM / SC /IC',
+      'Memasang darah untuk transfusi',
+      'Pasang dower kateter untuk monitor cairan keluar',
+      'Monitor intake dan output cairan.',
+      'Monitor EKG',
+      'Kaji turgor kulit dan membran mukosa mulut.',
+      'Monitor tingkat kesadaran secara periodik.',
+      'Monitor pupil dan reflek cahaya',
+      'Pasang pengaman, spalk, lakukan imobilisasi.',
+      'Kaji tanda-tanda kompartemen pada daerah distal dari fraktur',
+      'Lakukan pengikatan pasien, kolaborasi obat penenang.',
+      'Pasang NGT.',
+      'Berikan posisi semifowler bila tidak ada kontraindikasi',
+      'Monitor tanda-tanda vital secara periodik.',
+      'Merekam EKG',
+      'Lakukan perawatan luka dengan teknik septik aseptik',
+      'Gunakan selimut hangat untuk menaikkan suhu tubuh',
+      'Gunakan ice pack untuk menurunkan suhu tubuh',
+      'Tempatkan bayi baru lahir di Infant Warmer',
+      'Atur suhu inkubator sesuai kebutuhan',
+      'Atasi nyeri, delegatif pemberian analgetika, teknik distraksi, relaksasi.',
+      'Pastikan pengaman terpasang dan rem tempat tidur terkunci dengan baik.',
+      'Pasang gelang kuning pada pasien sebagai penanda pasien perlu pengawasan dari resiko jatuh',
+      'Asisten memasang WSD',
+      'Memberikan obat secara oral',
+      'Cukur daerah yang akan dioperasi dengan privasi',
+      'Melakukan resusitasi jantung paru',
+      'Melakukan defibrilasi/ cardiversi',
+      'Memberikan KIE (Komunikasi Informasi Edukasi)',
+      'Menyiapkan pasien pindah',
+      'Mengantar pasien ke Rawat Inap/ Kamar Operasi/ Ruang Tindakan',
+      'Merawat jenazah dengan privasi'
+    ];
+
+    // =========================================================================
+    // RENDER DINAMIS CHIP & KARTU
+    // =========================================================================
+    function renderChipGrid(containerId, items, groupName = '') {
+      const el = document.getElementById(containerId);
+      const nameAttr = groupName ? `name="${groupName}"` : '';
+      el.innerHTML = items.map(item => `
+        <label class="chip-option cursor-pointer">
+          <input type="checkbox" id="${item.id}" ${nameAttr} class="hidden">
+          <div class="chip-box flex items-center gap-2 text-xs py-2 px-2.5 rounded-xl border border-slate-200 bg-white hover:border-teal-400 transition">
+            <span class="chip-check w-4 h-4 rounded-full border border-slate-300 flex items-center justify-center text-[10px] shrink-0">●</span>
+            <span class="leading-snug">${item.label}</span>
+          </div>
+        </label>
+      `).join('');
+    }
+
+    function renderStep4And5() {
+      // Masalah Keperawatan (Eksklusif satu pilihan seperti radio button)
+      const mkContainer = document.getElementById('masalahKeperawatanList');
+      mkContainer.innerHTML = DATA_MASALAH_KEPERAWATAN.map(mk => `
+        <label class="chip-option searchable-s4 cursor-pointer" data-search="${mk.label.toLowerCase()}">
+          <input type="checkbox" id="${mk.id}" name="masalah_keperawatan" class="hidden">
+          <div class="chip-box flex items-center gap-2.5 text-xs py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-teal-400 transition">
+            <span class="chip-check w-4 h-4 rounded-full border border-slate-300 flex items-center justify-center text-[10px] shrink-0">●</span>
+            <span class="leading-snug">${mk.label}</span>
+          </div>
+        </label>
+      `).join('');
+
+      // Tujuan Terukur
+      const ttContainer = document.getElementById('tujuanTerukurList');
+      ttContainer.innerHTML = DATA_TUJUAN_TERUKUR.map(tt => {
+        const subsHtml = tt.subs.map(sub => {
+          if (sub.inputId) {
+            return `
+              <div class="flex items-center gap-2 pl-6 py-0.5">
+                <input type="checkbox" id="${sub.id}" class="w-3.5 h-3.5 accent-teal-600 rounded cursor-pointer">
+                <span class="text-xs text-slate-700">${sub.label}</span>
+                <input type="text" id="${sub.inputId}" placeholder="..." class="w-20 border-b border-slate-400 bg-transparent text-xs text-center font-semibold focus:border-teal-600 outline-none" />
+                <span class="text-xs text-slate-500">${sub.unit}</span>
+              </div>
+            `;
+          }
+          return `
+            <label class="flex items-start gap-2 pl-6 py-0.5 cursor-pointer text-xs text-slate-700 hover:text-teal-800">
+              <input type="checkbox" id="${sub.id}" class="w-3.5 h-3.5 mt-0.5 accent-teal-600 rounded shrink-0">
+              <span>${sub.label}</span>
+            </label>
+          `;
+        }).join('');
+
+        return `
+          <div class="searchable-s4 rounded-xl border border-slate-200 bg-slate-50/60 p-3 space-y-1.5" data-search="${tt.title.toLowerCase()} ${tt.subs.map(s=>s.label.toLowerCase()).join(' ')}">
+            <label class="flex items-center gap-2 cursor-pointer font-bold text-xs text-slate-800">
+              <input type="checkbox" id="${tt.id}" name="tujuan_terukur_utama" class="w-4 h-4 accent-teal-600 rounded">
+              <span>${tt.title}</span>
+            </label>
+            <div class="space-y-1 pt-1 border-t border-slate-200/70">
+              ${subsHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Rencana Keperawatan (Eksklusif satu pilihan per kelompok)
+      const rkContainer = document.getElementById('rencanaKeperawatanList');
+      rkContainer.innerHTML = DATA_RENCANA_KEPERAWATAN.map((text, idx) => `
+        <label class="chip-option searchable-rk cursor-pointer" data-search="${text.toLowerCase()}">
+          <input type="checkbox" id="rk_${idx + 1}" name="rencana_keperawatan" onchange="updateRkCounter()" class="rk-cb hidden">
+          <div class="chip-box flex items-start gap-2.5 text-xs py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-teal-400 transition">
+            <span class="chip-check w-4 h-4 mt-0.5 rounded border border-slate-300 flex items-center justify-center text-[10px] shrink-0">✓</span>
+            <span class="leading-snug">${text}</span>
+          </div>
+        </label>
+      `).join('');
+
+      initExclusiveChipGroups();
+    }
+
+    // Perilaku Eksklusif Satu Pilihan per Kelompok (kecuali Temuan Fisik/Cedera & Riwayat Psikososial yang multi-pilih)
+    function initExclusiveChipGroups() {
+      const multiSelectGroups = new Set(['secondary_group', 'psikologi_group']);
+      const allNamedInputs = Array.from(document.querySelectorAll('#igdForm input[type="checkbox"][name]'));
+      const exclusiveNames = Array.from(new Set(allNamedInputs.map(el => el.getAttribute('name'))))
+        .filter(groupName => !multiSelectGroups.has(groupName));
+
+      exclusiveNames.forEach(groupName => {
+        const inputs = document.querySelectorAll(`input[name="${groupName}"]`);
+        inputs.forEach(input => {
+          if (input.dataset.exclusiveBound === 'true') return;
+          input.dataset.exclusiveBound = 'true';
+          input.addEventListener('change', function () {
+            if (this.checked) {
+              inputs.forEach(other => {
+                if (other !== this && other.checked) {
+                  other.checked = false;
+                  other.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+              });
+            }
+          });
+        });
+      });
+    }
+
+    // =========================================================================
+    // NAVIGASI WIZARD & MODE LIHAT SEMUA
+    // =========================================================================
+    let currentStep = 1;
+    let isViewAll = false;
+
+    function goToStep(step) {
+      if (isViewAll) toggleViewAll();
+      currentStep = step;
+
+      for (let i = 1; i <= 5; i++) {
+        const panel = document.getElementById(`step-${i}`);
+        const tab = document.getElementById(`tabBtn${i}`);
+        const num = tab.querySelector('.step-num');
+
+        if (i === step) {
+          panel.classList.add('active');
+          tab.className = 'step-tab flex-1 min-w-[155px] flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition cursor-pointer bg-teal-50 border border-teal-600 text-teal-900 shadow-2xs';
+          num.className = 'step-num w-6 h-6 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center shrink-0';
+        } else {
+          panel.classList.remove('active');
+          tab.className = 'step-tab flex-1 min-w-[155px] flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition cursor-pointer hover:bg-slate-50 border border-transparent text-slate-600';
+          num.className = 'step-num w-6 h-6 rounded-full bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0';
+        }
+      }
+
+      document.getElementById('currentStepLabel').textContent = step;
+      document.getElementById('wizardProgressBar').style.width = `${step * 20}%`;
+      document.getElementById('prevStepBtn').disabled = (step === 1);
+      document.getElementById('nextStepBtn').style.display = (step === 5) ? 'none' : 'inline-flex';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function changeStep(delta) {
+      const next = currentStep + delta;
+      if (next >= 1 && next <= 5) {
+        goToStep(next);
+      }
+    }
+
+    function toggleViewAll() {
+      isViewAll = !isViewAll;
+      const formEl = document.getElementById('igdForm');
+      const btn = document.getElementById('toggleViewBtn');
+      const tabs = document.getElementById('wizardTabsNav');
+      const prevBtn = document.getElementById('prevStepBtn');
+      const nextBtn = document.getElementById('nextStepBtn');
+
+      if (isViewAll) {
+        formEl.classList.add('view-all-mode');
+        btn.textContent = 'Mode Bertahap (Wizard)';
+        tabs.classList.add('opacity-50', 'pointer-events-none');
+        prevBtn.style.display = 'none';
+        nextBtn.style.display = 'none';
+        document.getElementById('wizardProgressBar').style.width = '100%';
+      } else {
+        formEl.classList.remove('view-all-mode');
+        btn.textContent = 'Lihat Semua Bagian';
+        tabs.classList.remove('opacity-50', 'pointer-events-none');
+        prevBtn.style.display = 'inline-flex';
+        goToStep(currentStep);
+      }
+    }
+
+    // =========================================================================
+    // KALKULATOR & INTERAKSI KLINIS CERDAS
+    // =========================================================================
+    let selectedGender = '';
+    function setGender(g) {
+      selectedGender = selectedGender === g ? '' : g;
+      const btnL = document.getElementById('btnGenderL');
+      const btnP = document.getElementById('btnGenderP');
+
+      btnL.className = selectedGender === 'L'
+        ? 'py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-teal-600 text-white shadow-xs'
+        : 'py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition cursor-pointer';
+
+      btnP.className = selectedGender === 'P'
+        ? 'py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-teal-600 text-white shadow-xs'
+        : 'py-1.5 rounded-lg text-xs font-semibold text-slate-600 transition cursor-pointer';
+    }
+
+    // Kalkulator Total GCS
+    function calcGCS() {
+      const e = parseInt(document.getElementById('dis_gcs_e').value) || 0;
+      const v = parseInt(document.getElementById('dis_gcs_v').value) || 0;
+      const m = parseInt(document.getElementById('dis_gcs_m').value) || 0;
+      const total = e + v + m;
+      document.getElementById('gcsTotalBadge').textContent = total > 0 ? `Total: ${total}` : 'Total: -';
+    }
+
+    // Status Nyeri Ya / Tidak
+    let hasPain = 'ya';
+    function togglePainState(state) {
+      hasPain = state;
+      const btnYa = document.getElementById('btnNyeriYa');
+      const btnTidak = document.getElementById('btnNyeriTidak');
+      const wrapper = document.getElementById('painDetailsWrapper');
+
+      if (state === 'ya') {
+        btnYa.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-rose-600 text-white shadow-xs';
+        btnTidak.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600';
+        wrapper.classList.remove('opacity-45');
+      } else {
+        btnTidak.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer bg-emerald-600 text-white shadow-xs';
+        btnYa.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600';
+        wrapper.classList.add('opacity-45');
+        updatePainScale(0);
+        document.getElementById('nyeri_skala_range').value = 0;
+      }
+    }
+
+    // Skala Nyeri Slider
+    function updatePainScale(val) {
+      const v = parseInt(val);
+      let emoji = '😊';
+      let desc = 'Tidak Nyeri';
+      let colorClass = 'text-emerald-700';
+
+      if (v >= 1 && v <= 3) {
+        emoji = '🙂'; desc = 'Nyeri Ringan'; colorClass = 'text-lime-700';
+      } else if (v >= 4 && v <= 6) {
+        emoji = '😣'; desc = 'Nyeri Sedang'; colorClass = 'text-amber-700';
+      } else if (v >= 7 && v <= 9) {
+        emoji = '😫'; desc = 'Nyeri Berat'; colorClass = 'text-orange-700';
+      } else if (v === 10) {
+        emoji = '😭'; desc = 'Nyeri Sangat Berat'; colorClass = 'text-rose-700';
+      }
+
+      document.getElementById('painEmoji').textContent = emoji;
+      document.getElementById('painScoreDisplay').textContent = v;
+      document.getElementById('painDescDisplay').textContent = desc;
+      document.getElementById('painScaleBadge').className = `inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200 shadow-xs text-xs font-bold ${colorClass}`;
+      document.getElementById('nyeri_skala').value = `${v} (${desc})`;
+    }
+
+    // Peta Anatomi Interaktif dengan Nomor & Chip Hapus
+    let anatomyPoints = [];
+    const anatomySvg = document.getElementById('anatomySvg');
+
+    anatomySvg.addEventListener('click', function (e) {
+      const rect = anatomySvg.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) * (240 / rect.width)).toFixed(1);
+      const y = ((e.clientY - rect.top) * (120 / rect.height)).toFixed(1);
+      const side = parseFloat(x) < 120 ? 'Muka' : 'Belakang';
+      anatomyPoints.push({ id: Date.now(), x, y, side });
+      renderAnatomyMarkers();
+    });
+
+    function renderAnatomyMarkers() {
+      const group = document.getElementById('anatomyMarkers');
+      const chips = document.getElementById('markerListChips');
+      document.getElementById('markerCount').textContent = anatomyPoints.length;
+
+      group.innerHTML = anatomyPoints.map((pt, idx) => `
+        <g style="cursor:pointer" onclick="removeAnatomyPoint(${pt.id}, event)">
+          <circle cx="${pt.x}" cy="${pt.y}" r="6" fill="#dc2626" stroke="#ffffff" stroke-width="1.2" />
+          <text x="${pt.x}" y="${parseFloat(pt.y) + 2.5}" text-anchor="middle" fill="#ffffff" font-size="7" font-weight="bold">${idx + 1}</text>
+        </g>
+      `).join('');
+
+      chips.innerHTML = anatomyPoints.map((pt, idx) => `
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-medium">
+          #${idx + 1} (${pt.side})
+          <button type="button" onclick="removeAnatomyPoint(${pt.id}, event)" class="font-bold hover:text-rose-950 cursor-pointer">×</button>
+        </span>
+      `).join('');
+    }
+
+    function removeAnatomyPoint(id, e) {
+      if (e) e.stopPropagation();
+      anatomyPoints = anatomyPoints.filter(p => p.id !== id);
+      renderAnatomyMarkers();
+    }
+
+    function clearAnatomyMarkers() {
+      anatomyPoints = [];
+      renderAnatomyMarkers();
+    }
+
+    // Highlight Riwayat Alergi
+    function checkAllergyHighlight(val) {
+      const clean = val.trim().toLowerCase();
+      const badge = document.getElementById('allergyAlertBadge');
+      const box = document.getElementById('riwayat_alergi');
+      if (clean && clean !== 'tidak ada' && clean !== 'tidak' && clean !== '-') {
+        badge.classList.remove('hidden');
+        box.classList.add('border-rose-400', 'bg-rose-50/50');
+      } else {
+        badge.classList.add('hidden');
+        box.classList.remove('border-rose-400', 'bg-rose-50/50');
+      }
+    }
+
+    // Evaluasi Risiko Jatuh Otomatis
+    function evaluateFallRisk() {
+      const anyYa = document.getElementById('jatuh_q1_ya').checked ||
+                    document.getElementById('jatuh_q2_ya').checked ||
+                    document.getElementById('jatuh_q3_ya').checked;
+
+      const anyTidak = document.getElementById('jatuh_q1_tidak').checked ||
+                       document.getElementById('jatuh_q2_tidak').checked ||
+                       document.getElementById('jatuh_q3_tidak').checked;
+
+      const box = document.getElementById('fallInterventionBox');
+      const badge = document.getElementById('fallRiskStatusBadge');
+      const title = document.getElementById('fallAlertTitle');
+
+      if (anyYa) {
+        box.className = 'rounded-xl border-2 border-amber-400 bg-amber-50/80 p-4 transition-all duration-200';
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+        badge.textContent = '⚠️ Berisiko Jatuh (Wajib Intervensi)';
+        title.className = 'text-xs font-bold text-amber-900';
+      } else if (anyTidak) {
+        box.className = 'rounded-xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200';
+        badge.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        badge.textContent = '✓ Tidak Berisiko Jatuh';
+        title.className = 'text-xs font-bold text-slate-800';
+      } else {
+        box.className = 'rounded-xl border border-slate-200 bg-slate-50 p-4 transition-all duration-200';
+        badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600';
+        badge.textContent = 'Belum dinilai';
+        title.className = 'text-xs font-bold text-slate-800';
+      }
+    }
+
+    // Kalkulator IMT Otomatis
+    function calcIMT() {
+      const tb = parseFloat(document.getElementById('nut_tb').value);
+      const bb = parseFloat(document.getElementById('nut_bb').value);
+      const imtInput = document.getElementById('nut_imt');
+      const badge = document.getElementById('imtCategoryBadge');
+
+      if (tb > 0 && bb > 0) {
+        const m = tb / 100;
+        const imt = bb / (m * m);
+        imtInput.value = imt.toFixed(1);
+
+        if (imt < 18.5) {
+          badge.textContent = 'Kurus';
+          badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800';
+        } else if (imt <= 25.0) {
+          badge.textContent = 'Normal';
+          badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800';
+        } else {
+          badge.textContent = 'Berlebih';
+          badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-800';
+        }
+      } else {
+        imtInput.value = '';
+        badge.textContent = '-';
+        badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded bg-white text-teal-700';
+      }
+    }
+
+    // Filter Pencarian Langkah 4 & 5
+    function filterStep4(q) {
+      const term = q.toLowerCase().trim();
+      document.querySelectorAll('.searchable-s4').forEach(el => {
+        el.style.display = el.dataset.search.includes(term) ? '' : 'none';
+      });
+    }
+
+    function filterRencana(q) {
+      const term = q.toLowerCase().trim();
+      document.querySelectorAll('.searchable-rk').forEach(el => {
+        el.style.display = el.dataset.search.includes(term) ? '' : 'none';
+      });
+    }
+
+    function updateRkCounter() {
+      const count = document.querySelectorAll('.rk-cb:checked').length;
+      document.getElementById('rkCounter').textContent = count;
+    }
+
+    // =========================================================================
+    // CANVAS TANDA TANGAN DIGITAL
+    // =========================================================================
+    const sigCanvas = document.getElementById('signatureCanvas');
+    const sigCtx = sigCanvas.getContext('2d');
+    let drawing = false;
+
+    sigCtx.strokeStyle = '#0f172a';
+    sigCtx.lineWidth = 2;
+    sigCtx.lineCap = 'round';
+    sigCtx.lineJoin = 'round';
+
+    function getSigPos(e) {
+      const rect = sigCanvas.getBoundingClientRect();
+      const cx = e.touches ? e.touches[0].clientX : e.clientX;
+      const cy = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (cx - rect.left) * (sigCanvas.width / rect.width),
+        y: (cy - rect.top) * (sigCanvas.height / rect.height)
+      };
+    }
+
+    sigCanvas.addEventListener('mousedown', e => {
+      drawing = true;
+      const p = getSigPos(e);
+      sigCtx.beginPath();
+      sigCtx.moveTo(p.x, p.y);
+    });
+    sigCanvas.addEventListener('mousemove', e => {
+      if (!drawing) return;
+      const p = getSigPos(e);
+      sigCtx.lineTo(p.x, p.y);
+      sigCtx.stroke();
+    });
+    window.addEventListener('mouseup', () => drawing = false);
+
+    sigCanvas.addEventListener('touchstart', e => {
+      e.preventDefault();
+      drawing = true;
+      const p = getSigPos(e);
+      sigCtx.beginPath();
+      sigCtx.moveTo(p.x, p.y);
+    }, { passive: false });
+    sigCanvas.addEventListener('touchmove', e => {
+      e.preventDefault();
+      if (!drawing) return;
+      const p = getSigPos(e);
+      sigCtx.lineTo(p.x, p.y);
+      sigCtx.stroke();
+    }, { passive: false });
+    sigCanvas.addEventListener('touchend', () => drawing = false);
+
+    function clearSignature() {
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+    }
+
+    // =========================================================================
+    // MODAL RINGKASAN REKAM MEDIS
+    // =========================================================================
+    function getCheckedLabels(items) {
+      return items.filter(i => document.getElementById(i.id)?.checked).map(i => i.label);
+    }
+
+    function openSummaryModal() {
+      const airway = getCheckedLabels(DATA_AIRWAY);
+      const breathing = getCheckedLabels(DATA_BREATHING);
+      if (document.getElementById('br_rr_cb').checked) {
+        breathing.push(`RR: ${document.getElementById('br_rr_val').value || '-'} x/menit`);
+      }
+
+      const secSurvey = getCheckedLabels(DATA_SECONDARY);
+      if (document.getElementById('ss_lainnya_cb').checked && document.getElementById('ss_lainnya_txt').value) {
+        secSurvey.push(`Lainnya: ${document.getElementById('ss_lainnya_txt').value}`);
+      }
+
+      const mkSelected = getCheckedLabels(DATA_MASALAH_KEPERAWATAN);
+      const rkSelected = DATA_RENCANA_KEPERAWATAN.filter((_, idx) => document.getElementById(`rk_${idx + 1}`)?.checked);
+
+      const ttSelected = DATA_TUJUAN_TERUKUR.filter(tt => {
+        const mainChecked = document.getElementById(tt.id)?.checked;
+        const anySub = tt.subs.some(s => document.getElementById(s.id)?.checked);
+        return mainChecked || anySub;
+      }).map(tt => {
+        const subs = tt.subs.filter(s => document.getElementById(s.id)?.checked).map(s => {
+          if (s.inputId) return `${s.label}: ${document.getElementById(s.inputId).value || '-'} ${s.unit}`;
+          return s.label;
+        });
+        return `<li><strong>${tt.title}</strong>${subs.length ? ` (${subs.join(', ')})` : ''}</li>`;
+      });
+
+      const sigDataUrl = sigCanvas.toDataURL();
+
+      document.getElementById('summaryBody').innerHTML = `
+        <div class="border-b-2 border-teal-700 pb-3 flex flex-wrap justify-between items-end gap-2">
+          <div>
+            <div class="text-xs font-bold text-slate-500">MARKAS BESAR TNI ANGKATAN DARAT • RSPAD GATOT SOEBROTO</div>
+            <h2 class="text-lg font-bold text-slate-900">RINGKASAN PENGKAJIAN KEPERAWATAN GAWAT DARURAT</h2>
+          </div>
+          <div class="text-xs font-semibold text-slate-500">Rev.VI/I/2020/RM-004a.2</div>
+        </div>
+
+        <!-- Identitas -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
+          <div><span class="text-slate-500 block">Nama Pasien</span><strong>${document.getElementById('p_nama').value || '-'} (${selectedGender || '-'})</strong></div>
+          <div><span class="text-slate-500 block">Tanggal Lahir</span><strong>${document.getElementById('p_tgllahir').value || '-'}</strong></div>
+          <div><span class="text-slate-500 block">No. Rekam Medis</span><strong>${document.getElementById('p_norm').value || '-'}</strong></div>
+          <div><span class="text-slate-500 block">NIK</span><strong>${document.getElementById('p_nik').value || '-'}</strong></div>
+        </div>
+
+        <!-- Primary Survey -->
+        <div class="space-y-2">
+          <h4 class="font-bold text-teal-800 text-xs uppercase tracking-wider">1. Primary Survey & Pengkajian Nyeri</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl border border-slate-200"><strong>Airway:</strong> ${airway.join(', ') || '-'}</div>
+            <div class="p-3 rounded-xl border border-slate-200"><strong>Breathing:</strong> ${breathing.join(', ') || '-'}</div>
+            <div class="p-3 rounded-xl border border-slate-200">
+              <strong>Circulation:</strong> Nadi ${document.getElementById('circ_nadi').value || '-'} x/mnt, TD ${document.getElementById('circ_td').value || '-'} mmHG
+            </div>
+            <div class="p-3 rounded-xl border border-slate-200">
+              <strong>Disability:</strong> GCS E${document.getElementById('dis_gcs_e').value || '-'} V${document.getElementById('dis_gcs_v').value || '-'} M${document.getElementById('dis_gcs_m').value || '-'}, Suhu ${document.getElementById('dis_suhu').value || '-'} °C
+            </div>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-200 text-xs">
+            <strong>Pengkajian Nyeri:</strong> ${hasPain === 'ya' ? `Ada Nyeri — Skala ${document.getElementById('nyeri_skala').value}, Lokasi: ${document.getElementById('nyeri_lokasi').value || '-'}, Penyebab: ${document.getElementById('nyeri_penyebab').value || '-'}` : 'Tidak ada nyeri'}
+          </div>
+        </div>
+
+        <!-- Secondary & Riwayat -->
+        <div class="space-y-2 text-xs">
+          <h4 class="font-bold text-teal-800 uppercase tracking-wider">2. Secondary Survey, Riwayat & Nutrisi</h4>
+          <div class="p-3 rounded-xl border border-slate-200 space-y-1.5">
+            <div><strong>Temuan Fisik:</strong> ${secSurvey.join(', ') || '-'} ${anatomyPoints.length ? `(${anatomyPoints.length} titik ditandai pada peta anatomi)` : ''}</div>
+            <div><strong>Keluhan Utama:</strong> ${document.getElementById('keluhan_saat_ini').value || '-'}</div>
+            <div><strong>Riwayat Penyakit Dahulu:</strong> ${document.getElementById('riwayat_dahulu').value || '-'} | <strong>Alergi:</strong> ${document.getElementById('riwayat_alergi').value || '-'}</div>
+            <div><strong>Nutrisi:</strong> TB ${document.getElementById('nut_tb').value || '-'} cm, BB ${document.getElementById('nut_bb').value || '-'} kg, IMT ${document.getElementById('nut_imt').value || '-'} kg/m², LILA ${document.getElementById('nut_lila').value || '-'} cm</div>
+            <div><strong>Diagnosa Medis:</strong> <span class="font-bold text-slate-900">${document.getElementById('diagnosa_medis').value || '-'}</span></div>
+          </div>
+        </div>
+
+        <!-- Masalah & Tujuan -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="p-3 rounded-xl border border-slate-200">
+            <h4 class="font-bold text-teal-800 uppercase mb-1.5">B. Masalah Keperawatan (${mkSelected.length})</h4>
+            <ul class="list-disc pl-4 space-y-0.5">${mkSelected.length ? mkSelected.map(m => `<li>${m}</li>`).join('') : '<li>-</li>'}</ul>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-200">
+            <h4 class="font-bold text-teal-800 uppercase mb-1.5">Tujuan Terukur (${ttSelected.length})</h4>
+            <ul class="list-disc pl-4 space-y-0.5">${ttSelected.length ? ttSelected.join('') : '<li>-</li>'}</ul>
+          </div>
+        </div>
+
+        <!-- Rencana Keperawatan -->
+        <div class="p-3 rounded-xl border border-slate-200 text-xs">
+          <h4 class="font-bold text-teal-800 uppercase mb-1.5">C. Rencana Keperawatan (${rkSelected.length} Tindakan)</h4>
+          <ul class="list-disc pl-4 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-0.5">
+            ${rkSelected.length ? rkSelected.map(r => `<li>${r}</li>`).join('') : '<li>-</li>'}
+          </ul>
+        </div>
+
+        <!-- Pengesahan -->
+        <div class="flex justify-end pt-2 text-xs">
+          <div class="text-center border border-slate-200 rounded-xl p-3.5 min-w-[220px]">
+            <div>Tanggal: <strong>${document.getElementById('ttd_tanggal').value || '-'}</strong> • Jam: <strong>${document.getElementById('ttd_jam').value || '-'}</strong></div>
+            <div class="text-slate-500 mt-0.5">Perawat Yang Melakukan Pengkajian</div>
+            <img src="${sigDataUrl}" alt="Tanda Tangan" class="h-14 mx-auto my-1.5 object-contain" />
+            <div class="font-bold border-t border-slate-300 pt-1">(${document.getElementById('ttd_nama').value || '....................................'})</div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('summaryModal').classList.remove('hidden');
+    }
+
+    function closeSummaryModal() {
+      document.getElementById('summaryModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // RESET & ISI CONTOH DATA
+    // =========================================================================
+    function showToast(msg) {
+      const t = document.getElementById('toastBox');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function openResetModal() {
+      document.getElementById('resetModal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('resetModal').classList.add('hidden');
+    }
+
+    function setDefaultDateTime() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('ttd_tanggal').value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById('ttd_jam').value = `${hh}:${min}`;
+    }
+
+    function executeReset() {
+      document.getElementById('igdForm').reset();
+      document.getElementById('p_nama').value = '';
+      document.getElementById('p_tgllahir').value = '';
+      document.getElementById('p_norm').value = '';
+      document.getElementById('p_nik').value = '';
+      setGender('');
+      clearAnatomyMarkers();
+      clearSignature();
+      togglePainState('ya');
+      updatePainScale(0);
+      // Langkah 5 (Pilih salah satu rencana keperawatan sesuai aturan eksklusif)
+      const sampleRk = document.getElementById('rk_23');
+      if (sampleRk) sampleRk.checked = true;
+      updateRkCounter();
+      checkAllergyHighlight('');
+      setDefaultDateTime();
+      closeResetModal();
+      showToast('Formulir berhasil dikosongkan.');
+    }
+
+    function fillSampleData() {
+      executeReset();
+
+      document.getElementById('p_nama').value = 'Tn. Budi Santoso';
+      setGender('L');
+      document.getElementById('p_tgllahir').value = '1982-08-14';
+      document.getElementById('p_norm').value = '01-24-88-92';
+      document.getElementById('p_nik').value = '3175041408820003';
+
+      // Primary Survey
+      document.getElementById('aw_bebas').checked = true;
+      document.getElementById('br_spontan').checked = true;
+      document.getElementById('br_tachipneu').checked = true;
+      document.getElementById('br_rr_cb').checked = true;
+      document.getElementById('br_rr_val').value = '26';
+
+      document.getElementById('circ_nadi').value = '104';
+      document.getElementById('circ_kuat').checked = true;
+      document.getElementById('circ_td').value = '135/85';
+      document.getElementById('circ_crt_lt2').checked = true;
+      document.getElementById('circ_wk_norm').checked = true;
+      document.getElementById('circ_pd_terkontrol').checked = true;
+      document.getElementById('circ_akral_hangat').checked = true;
+
+      document.getElementById('dis_alert').checked = true;
+      document.getElementById('dis_isokor').checked = true;
+      document.getElementById('dis_rc_kiri').value = '+';
+      document.getElementById('dis_rc_kanan').value = '+';
+      document.getElementById('dis_gcs_e').value = '4';
+      document.getElementById('dis_gcs_v').value = '5';
+      document.getElementById('dis_gcs_m').value = '6';
+      calcGCS();
+      document.getElementById('dis_suhu').value = '36.8';
+
+      // Nyeri
+      togglePainState('ya');
+      document.getElementById('nyeri_skala_range').value = 6;
+      updatePainScale(6);
+      document.getElementById('nyeri_penyebab').value = 'Benturan akibat kecelakaan sepeda motor';
+      document.getElementById('nyeri_tajam').checked = true;
+      document.getElementById('nyeri_lokasi').value = 'Lengan kanan bawah';
+      document.getElementById('nyeri_menjalar_tidak').checked = true;
+      document.getElementById('nyeri_lama').value = '± 30 menit SMRS';
+      document.getElementById('nyeri_terus').checked = true;
+      document.getElementById('nyeri_pemicu').value = 'Saat lengan kanan digerakkan';
+      document.getElementById('nyeri_pengurang').value = 'Imobilisasi / diistirahatkan';
+
+      // Secondary Survey
+      anatomyPoints = [
+        { id: 1, x: '31.0', y: '52.0', side: 'Muka' },
+        { id: 2, x: '47.0', y: '94.0', side: 'Muka' }
+      ];
+      renderAnatomyMarkers();
+      document.getElementById('ss_nyeri').checked = true;
+      document.getElementById('ss_keterbatasan').checked = true;
+      document.getElementById('ss_abrasi').checked = true;
+      document.getElementById('ss_laserasi').checked = true;
+
+      document.getElementById('keluhan_saat_ini').value = 'Pasien datang diantar ambulans dengan keluhan nyeri pada lengan kanan bawah dan luka lecet pada tungkai kanan setelah terjatuh dari sepeda motor ± 30 menit SMRS. Pasien sadar penuh, tidak ada muntah.';
+      document.getElementById('riwayat_dahulu').value = 'Hipertensi terkontrol';
+      document.getElementById('riwayat_alergi').value = 'Alergi Obat Golongan Penisilin';
+      checkAllergyHighlight('Alergi Obat Golongan Penisilin');
+
+      // Psikososial
+      document.getElementById('psi_cemas').checked = true;
+      document.getElementById('men_sadar').checked = true;
+      document.getElementById('sos_hub_baik').checked = true;
+      document.getElementById('sos_rumah').checked = true;
+      document.getElementById('kerabat_nama').value = 'Ny. Siti Aminah';
+      document.getElementById('kerabat_hubungan').value = 'Istri';
+      document.getElementById('kerabat_telepon').value = '0812-8899-4411';
+      document.getElementById('eko_jaminan').checked = true;
+      document.getElementById('spi_biasa').value = 'Sholat 5 waktu';
+      document.getElementById('spi_perawatan').value = 'Bimbingan doa selama perawatan';
+      document.getElementById('nilai_budaya').value = 'Tidak ada pantangan medis khusus';
+
+      // Langkah 3
+      document.getElementById('fungsi_bantuan').checked = true;
+      document.getElementById('jatuh_q1_tidak').checked = true;
+      document.getElementById('jatuh_q2_tidak').checked = true;
+      document.getElementById('jatuh_q3_ya').checked = true;
+      evaluateFallRisk();
+      document.getElementById('jatuh_int1').checked = true;
+      document.getElementById('jatuh_int2').checked = true;
+      document.getElementById('jatuh_int3').checked = true;
+
+      document.getElementById('nut_tb').value = '170';
+      document.getElementById('nut_bb').value = '68';
+      calcIMT();
+      document.getElementById('nut_lila').value = '28';
+      document.getElementById('gizi_baik').checked = true;
+      document.getElementById('diagnosa_medis').value = 'Suspek Fraktur Radius Dextra Tertutup + Vulnus Excoriatum';
+
+      // Langkah 4
+      document.getElementById('mk_7').checked = true;
+      document.getElementById('mk_11').checked = true;
+      document.getElementById('tt_7').checked = true;
+      document.getElementById('tt_7a').checked = true;
+      document.getElementById('tt_7b').checked = true;
+      document.getElementById('tt_7c').checked = true;
+      document.getElementById('tt_11').checked = true;
+      document.getElementById('tt_11a').checked = true;
+      document.getElementById('tt_11c').checked = true;
+
+      // Langkah 5
+      [10, 15, 23, 24, 28, 30, 35, 36, 37, 43].forEach(n => {
+        const cb = document.getElementById(`rk_${n}`);
+        if (cb) cb.checked = true;
+      });
+      updateRkCounter();
+
+      document.getElementById('ttd_nama').value = 'Ns. Rina Marlina, S.Kep';
+      sigCtx.beginPath();
+      sigCtx.moveTo(95, 75);
+      sigCtx.bezierCurveTo(118, 25, 138, 88, 162, 52);
+      sigCtx.bezierCurveTo(178, 32, 195, 78, 228, 55);
+      sigCtx.lineTo(265, 62);
+      sigCtx.stroke();
+
+      showToast('Contoh data klinis berhasil dimuat!');
+    }
+
+    // Inisialisasi Awal
+    renderChipGrid('airwayGroup', DATA_AIRWAY, 'airway_group');
+    renderChipGrid('breathingGroup', DATA_BREATHING, 'breathing_group');
+    // Multi-pilih untuk Temuan Pemeriksaan Fisik / Cedera dan Status Psikologi
+    renderChipGrid('secondarySurveyChips', DATA_SECONDARY, 'secondary_group');
+    renderChipGrid('psikologiChips', DATA_PSIKOLOGI, 'psikologi_group');
+    renderChipGrid('ekonomiChips', DATA_EKONOMI, 'ekonomi_group');
+    renderStep4And5();
+    initExclusiveChipGroups();
+    setDefaultDateTime();
+    togglePainState('ya');
+  </script>
+</body>
+</html>

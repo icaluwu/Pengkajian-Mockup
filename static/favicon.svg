@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Ikon RSPAD Gatot Soebroto">
+	<title>Ikon RSPAD Gatot Soebroto</title>
+	<defs>
+		<clipPath id="favShield">
+			<path d="M32 3 L57 11 L57 34 C57 46 47 54 32 59 C17 54 7 46 7 34 L7 11 Z" />
+		</clipPath>
+		<linearGradient id="favGold" x1="0" y1="0" x2="0" y2="1">
+			<stop offset="0" stop-color="#fbe7a1" />
+			<stop offset="1" stop-color="#b8871a" />
+		</linearGradient>
+	</defs>
+	<path d="M32 3 L57 11 L57 34 C57 46 47 54 32 59 C17 54 7 46 7 34 L7 11 Z" fill="#ffffff" />
+	<g clip-path="url(#favShield)">
+		<polygon points="0,0 64,0 64,5 0,24" fill="#c8102e" />
+		<polygon points="0,44 64,25 64,64 0,64" fill="#c8102e" />
+	</g>
+	<path
+		d="M32 3 L57 11 L57 34 C57 46 47 54 32 59 C17 54 7 46 7 34 L7 11 Z"
+		fill="none"
+		stroke="url(#favGold)"
+		stroke-width="3"
+		stroke-linejoin="round"
+	/>
+	<path
+		d="M32 13.9 L33.7 18.2 L38.3 18.5 L34.7 21.4 L35.9 25.8 L32 23.3 L28.1 25.8 L29.3 21.4 L25.7 18.5 L30.3 18.2 Z"
+		fill="url(#favGold)"
+	/>
+</svg>

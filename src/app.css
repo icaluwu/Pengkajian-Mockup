@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+
+body {
+	font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+	background-color: #f1f5f9;
+	color: #0f172a;
+	-webkit-tap-highlight-color: transparent;
+	-webkit-text-size-adjust: 100%;
+}
+
+/* Ruang aman untuk perangkat berponi (notch) */
+.pb-safe {
+	padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Sentuhan jari di layar kecil: target minimal 44px & cegah auto-zoom iOS */
+@media (max-width: 640px) {
+	input:not([type='radio']):not([type='checkbox']):not([type='range']),
+	select,
+	textarea {
+		font-size: 16px;
+		min-height: 44px;
+	}
+	textarea {
+		min-height: 72px;
+	}
+}
+
+/* Custom Scrollbar untuk Tab Horizontal di Mobile */
+.no-scrollbar::-webkit-scrollbar {
+	display: none;
+}
+.no-scrollbar {
+	-ms-overflow-style: none;
+	scrollbar-width: none;
+}
+
+/* Chip Pilihan Interaktif (Checkbox / Radio) */
+.chip-option input:checked + .chip-box {
+	background-color: #ecfdf5;
+	border-color: #0d9488;
+	color: #0f766e;
+	font-weight: 600;
+	box-shadow: 0 1px 2px rgba(13, 148, 136, 0.12);
+}
+.chip-option input:checked + .chip-box .chip-check {
+	background-color: #0d9488;
+	border-color: #0d9488;
+	color: #ffffff;
+}
+
+/* Animasi Transisi Langkah */
+.step-panel {
+	display: none;
+	animation: fadeSlide 0.25s ease-out;
+}
+.step-panel.active {
+	display: block;
+}
+.view-all-mode .step-panel {
+	display: block !important;
+	margin-bottom: 1.75rem;
+}
+@keyframes fadeSlide {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+/* Range Slider Skala Nyeri */
+input[type='range'].pain-slider {
+	-webkit-appearance: none;
+	appearance: none;
+	height: 10px;
+	border-radius: 999px;
+	background: linear-gradient(to right, #10b981 0%, #84cc16 25%, #eab308 50%, #f97316 75%, #ef4444 100%);
+	outline: none;
+}
+input[type='range'].pain-slider::-webkit-slider-thumb {
+	-webkit-appearance: none;
+	appearance: none;
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	background: #ffffff;
+	border: 3px solid #0f766e;
+	cursor: pointer;
+	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* Aturan Cetak Dokumen 3 Halaman */
+@media print {
+	body {
+		background: #ffffff !important;
+	}
+	.no-print {
+		display: none !important;
+	}
+	.print-page {
+		page-break-after: always;
+		break-after: page;
+	}
+	.print-page:last-child {
+		page-break-after: auto;
+		break-after: auto;
+	}
+	.print-doc {
+		box-shadow: none !important;
+		border: none !important;
+	}
+}
