@@ -16,7 +16,9 @@ import type {
 } from '#lib/types/pengkajian';
 
 // --- Direktori & koneksi -----------------------------------------------------
-const DATA_DIR = resolve(process.cwd(), 'data');
+// Di Vercel filesystem bersifat read-only kecuali /tmp, jadi arahkan berkas DB ke sana.
+// Catatan: /tmp bersifat sementara — data akan hilang bila instance didaur ulang.
+const DATA_DIR = process.env.VERCEL ? '/tmp/erm-igd-data' : resolve(process.cwd(), 'data');
 if (!existsSync(DATA_DIR)) {
 	mkdirSync(DATA_DIR, { recursive: true });
 }

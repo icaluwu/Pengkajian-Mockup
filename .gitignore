@@ -3,6 +3,9 @@ node_modules
 build
 dist
 
+# Output Vercel CLI
+.vercel
+
 # Database SQLite lokal (dibuat otomatis saat aplikasi pertama dijalankan)
 data
 *.sqlite
