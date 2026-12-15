@@ -60,6 +60,12 @@
 	];
 	let currentStep = $state(1);
 	let isViewAll = $state(false);
+	const padTime = (value: number) => String(value).padStart(2, '0');
+	const defaultAssessmentDate = new Date();
+	const defaultAssessmentDateValue = `${defaultAssessmentDate.getFullYear()}-${padTime(defaultAssessmentDate.getMonth() + 1)}-${padTime(defaultAssessmentDate.getDate())}`;
+	const defaultAssessmentTimeValue = `${padTime(defaultAssessmentDate.getHours())}:${padTime(defaultAssessmentDate.getMinutes())}`;
+	const assessmentDate = initial?.tanggal_pengkajian ?? (isEdit ? '' : defaultAssessmentDateValue);
+	const assessmentTime = initial?.jam_pengkajian ?? (isEdit ? '' : defaultAssessmentTimeValue);
 
 	function goToStep(step: number) {
 		isViewAll = false;
@@ -1391,11 +1397,11 @@
 						<div class="grid grid-cols-2 gap-3">
 							<div>
 								<label for="tanggal_pengkajian" class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
-								<input type="date" id="tanggal_pengkajian" name="tanggal_pengkajian" value={initial?.tanggal_pengkajian ?? ''} class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 outline-none" />
+								<input type="date" id="tanggal_pengkajian" name="tanggal_pengkajian" value={assessmentDate} class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 outline-none" />
 							</div>
 							<div>
 								<label for="jam_pengkajian" class="block text-xs font-semibold text-slate-600 mb-1">Jam</label>
-								<input type="time" id="jam_pengkajian" name="jam_pengkajian" value={initial?.jam_pengkajian ?? ''} class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 outline-none" />
+								<input type="time" id="jam_pengkajian" name="jam_pengkajian" value={assessmentTime} class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-teal-600 outline-none" />
 							</div>
 						</div>
 						<div>

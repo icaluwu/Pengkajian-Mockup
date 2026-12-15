@@ -111,6 +111,40 @@
 	</div>
 {/snippet}
 
+{#snippet anatomyDiagram()}
+	<div class="mt-2 border border-slate-300 rounded-md p-2">
+		<div class="flex justify-around text-[11px] font-bold text-slate-700 mb-1">
+			<span>MUKA (Depan)</span><span>BELAKANG</span>
+		</div>
+		<svg class="w-full max-w-[360px] mx-auto h-auto" viewBox="0 0 240 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram anatomi dengan titik nyeri atau cedera">
+			<g stroke="#334155" stroke-width="1" fill="#f8fafc">
+				<ellipse cx="60" cy="14" rx="8" ry="10" /><path d="M56,23 L56,29 L64,29 L64,23" />
+				<path d="M56,29 C46,30 40,33 38,39 L24,62 L20,66 L23,68 L28,63 L41,44 L43,62 L41,85 L43,113 L51,113 L55,83 L59,66 L61,66 L65,83 L69,113 L77,113 L79,85 L77,62 L79,44 L92,63 L97,68 L100,66 L96,62 L82,39 C80,33 74,30 64,29 Z" />
+				<path d="M47,42 Q53,46 59,43 M61,43 Q67,46 73,42" fill="none" stroke-width="0.6" /><circle cx="51" cy="40" r="0.8" fill="#334155" /><circle cx="69" cy="40" r="0.8" fill="#334155" /><circle cx="60" cy="55" r="0.8" fill="#334155" /><path d="M44,62 Q60,68 76,62" fill="none" stroke-width="0.6" />
+			</g>
+			<g stroke="#334155" stroke-width="1" fill="#f8fafc">
+				<ellipse cx="180" cy="14" rx="8" ry="10" /><path d="M172,13 C172,6 188,6 188,13" fill="#e2e8f0" stroke-width="0.6" /><path d="M176,23 L176,29 L184,29 L184,23" />
+				<path d="M176,29 C166,30 160,33 158,39 L144,62 L140,66 L143,68 L148,63 L161,44 L163,62 L161,85 L163,113 L171,113 L175,83 L179,66 L181,66 L185,83 L189,113 L197,113 L199,85 L197,62 L199,44 L212,63 L217,68 L220,66 L216,62 L202,39 C200,33 194,30 184,29 Z" />
+				<line x1="180" y1="29" x2="180" y2="63" stroke-width="0.6" stroke-dasharray="2,1" /><path d="M167,38 Q173,44 176,37 M184,37 Q187,44 193,38" fill="none" stroke-width="0.6" /><path d="M163,62 Q171,69 180,64 Q189,69 197,62" fill="none" stroke-width="0.6" />
+			</g>
+			{#each pengkajian.secondary_body_markers as pt, idx (pt.id)}
+				<g>
+					<circle cx={pt.x} cy={pt.y} r="6" fill="#dc2626" stroke="#fff" stroke-width="1.2" />
+					<text x={pt.x} y={Number(pt.y) + 2.5} text-anchor="middle" fill="#fff" font-size="7" font-weight="bold">{idx + 1}</text>
+				</g>
+			{/each}
+		</svg>
+		<div class="text-[10px] text-slate-600 mt-1">Titik nyeri/cedera: {pengkajian.secondary_body_markers.length || '—'}</div>
+		{#if pengkajian.secondary_body_markers.length > 0}
+			<div class="flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-slate-700 mt-1">
+				{#each pengkajian.secondary_body_markers as pt, idx (pt.id)}
+					<span class="font-medium">#{idx + 1} ({pt.side})</span>
+				{/each}
+			</div>
+		{/if}
+	</div>
+{/snippet}
+
 <!-- Di mobile dokumen bisa digeser mendatar agar tata letak kertas tetap utuh -->
 <div class="overflow-x-auto">
 <div class="print-doc bg-white shadow-sm border border-slate-200 rounded-2xl p-4 sm:p-7 min-w-[660px] sm:min-w-0">
@@ -194,6 +228,7 @@
 		{@render sectionTitle('2. Secondary Survey')}
 		<div class="mt-2">
 			<div class="text-[12px] font-bold text-slate-800">Temuan</div>
+			{@render anatomyDiagram()}
 			{@render optionList(SECONDARY_TEMUAN, pengkajian.secondary_temuan)}
 			{#if pengkajian.secondary_temuan_lainnya}
 				{@render field('Lainnya', pengkajian.secondary_temuan_lainnya)}
